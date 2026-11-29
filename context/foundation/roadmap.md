@@ -48,7 +48,7 @@ Osoba uczy się do egzaminu i ma surowy tekst zamiast gotowych fiszek; ręczne d
 | S-05 | delete-flashcards         | skasować niechciane fiszki                                        | S-04          | FR-008                    | done |
 | S-06 | verify-card-isolation     | mieć pewność, że jego fiszki są niewidoczne dla innego konta      | S-04          | US-01, FR-006, FR-007     | done |
 | S-07 | review-due-cards          | otworzyć sesję powtórki, zobaczyć fiszki po terminie i odsłonić odpowiedź | S-04  | FR-009, US-02             | done |
-| S-08 | rate-and-reschedule-cards | ocenić fiszkę w czterech stopniach i zobaczyć ją w terminie wynikającym z oceny | S-07 | FR-010, FR-011, US-02 | in-progress |
+| S-08 | rate-and-reschedule-cards | ocenić fiszkę w czterech stopniach i zobaczyć ją w terminie wynikającym z oceny | S-07 | FR-010, FR-011, US-02 | done |
 | S-09 | review-newly-saved-cards  | powtarzać fiszkę od razu po jej zapisaniu                         | S-03, S-07    | FR-012, US-02             | ready |
 
 ## Baseline
@@ -170,7 +170,7 @@ Brak. Wszystkie warstwy istnieją, a żadna praca przekrojowa nie jest potrzebna
   - Czy sformułowanie reguły biznesowej (prd-v2, wariant typu SM-2) jest potwierdzone? — Owner: user. Block: no.
   - Czy algorytm to własny prosty SM-2, czy biblioteka (np. `ts-fsrs`), i czy termin powtórki (`due_at`, dziś zapisywalny przez klienta) ma być zapisywany tylko po stronie serwera? — Owner: user. Block: no (do ustalenia w `/10x-plan`; patrz `context/archive/2026-11-29-review-due-cards/research.md` i `reviews/impl-review.md`, F3).
 - **Risk:** Rdzeń reguły biznesowej zmiany; dopiero ten wycinek pokazuje, czy powtórki mają sens. Wymagania niefunkcjonalne dla powtórek nie zostały określone.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-09: Powtarzanie fiszki zaraz po zapisie
 
@@ -216,6 +216,8 @@ Brak. Wszystkie warstwy istnieją, a żadna praca przekrojowa nie jest potrzebna
 ## Milestone History
 
 ## Done
+
+- **S-08: użytkownik może ocenić swoją znajomość fiszki w czterech stopniach i zobaczyć ją ponownie w terminie wynikającym z oceny.** — Archived 2026-11-29 → `context/archive/2026-11-29-rate-and-reschedule-cards/`. Lesson: —.
 
 - **S-07: użytkownik może otworzyć sesję powtórki, zobaczyć swoje fiszki, których termin powtórki minął, i odsłonić odpowiedź.** — Archived 2026-11-29 → `context/archive/2026-11-29-review-due-cards/`. Lesson: —.
 

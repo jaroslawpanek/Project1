@@ -1,10 +1,10 @@
 ---
 change_id: rate-and-reschedule-cards
 title: Ocena fiszki i kolejny termin powtórki
-status: implemented
+status: archived
 created: 2026-11-29
 updated: 2026-11-29
-archived_at: null
+archived_at: 2026-11-29T16:07:56Z
 ---
 
 ## Notes
