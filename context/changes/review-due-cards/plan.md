@@ -231,8 +231,8 @@ Dla małej skali z PRD (garstka użytkowników, małe dane) lista fiszek po term
 
 #### Manual
 
-- [x] 1.5 Po `supabase db push --linked` (zatwierdza człowiek) kolumna istnieje na hostowanym projekcie, a GRANT dla `authenticated` jest nienaruszony
-- [x] 1.6 Wcześniej zapisane fiszki na hostowanym projekcie mają `due_at` równe chwili migracji
+- [x] 1.5 Po `supabase db push --linked` (zatwierdza człowiek) kolumna istnieje na hostowanym projekcie, a GRANT dla `authenticated` jest nienaruszony — 48db3b9
+- [x] 1.6 Wcześniej zapisane fiszki na hostowanym projekcie mają `due_at` równe chwili migracji — 48db3b9
 
 ### Phase 2: Strona i wyspa sesji powtórki
 
@@ -254,11 +254,11 @@ Dla małej skali z PRD (garstka użytkowników, małe dane) lista fiszek po term
 
 #### Automated
 
-- [x] 3.1 Smoke z nowymi krokami przechodzi: `npm run smoke`
-- [x] 3.2 Sprawdzenia RLS z nowymi asercjami przechodzą lokalnie: `node scripts/test-rls.mjs`
-- [x] 3.3 Linting przechodzi: `npm run lint`
+- [x] 3.1 Smoke z nowymi krokami przechodzi: `npm run smoke` — 48db3b9
+- [x] 3.2 Sprawdzenia RLS z nowymi asercjami przechodzą lokalnie: `node scripts/test-rls.mjs` — 48db3b9
+- [x] 3.3 Linting przechodzi: `npm run lint` — 48db3b9
 
 #### Manual
 
-- [ ] 3.4 Po wdrożeniu migracji (krok człowieka) `RLS_TARGET=remote node scripts/test-rls.mjs` i produkcyjny smoke `SMOKE_READONLY=1` przechodzą
-- [ ] 3.5 Sesja na produkcji pokazuje fiszki zalogowanego użytkownika i żadnej cudzej
+- [x] 3.4 Po wdrożeniu migracji (krok człowieka) `RLS_TARGET=remote node scripts/test-rls.mjs` i produkcyjny smoke `SMOKE_READONLY=1` przechodzą
+- [x] 3.5 Sesja na produkcji pokazuje fiszki zalogowanego użytkownika i żadnej cudzej
