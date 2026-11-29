@@ -106,13 +106,13 @@ Nie dotyczy: brak zmian schematu ani danych.
 
 #### Automated
 
-- [x] 1.1 Linting passes: `npm run lint`
-- [x] 1.2 Build passes: `npm run build`
-- [x] 1.3 Type check passes: `npx astro check`
+- [x] 1.1 Linting passes: `npm run lint` — 2b74a53
+- [x] 1.2 Build passes: `npm run build` — 2b74a53
+- [x] 1.3 Type check passes: `npx astro check` — 2b74a53
 
 #### Manual
 
-- [x] 1.4 Po zapisie wybranych propozycji komunikat pokazuje „Zobacz Moje fiszki" i „Powtórz teraz"
-- [x] 1.5 Kliknięcie „Powtórz teraz" otwiera `/dashboard/review` z sesją zawierającą nowo zapisane fiszki (przy zaległych starszych fiszkach są na końcu kolejki)
-- [x] 1.6 „Zobacz Moje fiszki" działa jak dotąd, a błąd zapisu nadal pokazuje alert i nie pokazuje linków
-- [x] 1.7 Konto bez zaległych starszych fiszek: sesja zaczyna się od właśnie zapisanej fiszki
+- [x] 1.4 Po zapisie wybranych propozycji komunikat pokazuje „Zobacz Moje fiszki" i „Powtórz teraz" — 2b74a53
+- [x] 1.5 Kliknięcie „Powtórz teraz" otwiera `/dashboard/review` z sesją zawierającą nowo zapisane fiszki (przy zaległych starszych fiszkach są na końcu kolejki) — 2b74a53
+- [x] 1.6 „Zobacz Moje fiszki" działa jak dotąd, a błąd zapisu nadal pokazuje alert i nie pokazuje linków — 2b74a53
+- [x] 1.7 Konto bez zaległych starszych fiszek: sesja zaczyna się od właśnie zapisanej fiszki — 2b74a53
