@@ -3,8 +3,8 @@ project: FlashGen
 version: 1
 status: draft
 created: 2026-11-24
-updated: 2026-11-24
-prd_version: 1
+updated: 2026-11-29
+prd_version: 2
 main_goal: low-complexity
 top_blocker: time
 milestone_id: mvp-close-out
@@ -14,7 +14,7 @@ milestone_status: open
 
 # Roadmap: FlashGen
 
-> Wynika z `context/foundation/prd.md` (v1) oraz z automatycznie zbadanego punktu bazowego kodu.
+> Wynika z `context/foundation/prd.md` (v1), `context/foundation/prd-v2.md` (v2, powtórki) oraz z automatycznie zbadanego punktu bazowego kodu.
 > Edytuj w miejscu; następny kamień milowy kontynuuje ten plik. Archiwizuj dopiero, gdy niezależna roadmapa go zastąpi.
 > Wycinki są w kolejności zależności. Tabela „At a glance” jest indeksem.
 
@@ -22,10 +22,10 @@ milestone_status: open
 
 **M-01: Domknięcie MVP** — Status: open
 
-- **Intent:** Pokazać, że pełny przepływ „wklej tekst → przejrzyj propozycje → zapisz → zobacz swoje fiszki” działa na produkcji i jest bezpieczny dla danych użytkownika, a po drodze dowieźć jedyny brakujący wymóg PRD (usuwanie fiszek). Bez dat.
-- **Source materials:** `context/foundation/prd.md` (v1)
+- **Intent:** Pokazać, że pełny przepływ „wklej tekst → przejrzyj propozycje → zapisz → zobacz swoje fiszki” działa na produkcji i jest bezpieczny dla danych użytkownika, a po drodze dowieźć jedyny brakujący wymóg PRD (usuwanie fiszek). Zakres rozszerzony 2026-11-25 o powtórki: użytkownik może uczyć się zapisanych fiszek metodą spaced repetition (sesja powtórki, ocena w czterech stopniach, kolejny termin wynikający z oceny). Bez dat.
+- **Source materials:** `context/foundation/prd.md` (v1), `context/foundation/prd-v2.md` (v2)
 - **Done when:** każdy F-NN i S-NN poniżej ma status `done`.
-- **Scope anchors:** FR-001…FR-008, US-01 (PRD v1).
+- **Scope anchors:** FR-001…FR-008, US-01 (PRD v1); FR-009…FR-012, US-02 (PRD v2).
 
 ## Vision recap
 
@@ -47,6 +47,9 @@ Osoba uczy się do egzaminu i ma surowy tekst zamiast gotowych fiszek; ręczne d
 | S-04 | my-flashcards-view        | wejść w „Moje fiszki” i zobaczyć wszystkie swoje fiszki           | S-03          | FR-007                    | done   |
 | S-05 | delete-flashcards         | skasować niechciane fiszki                                        | S-04          | FR-008                    | done |
 | S-06 | verify-card-isolation     | mieć pewność, że jego fiszki są niewidoczne dla innego konta      | S-04          | US-01, FR-006, FR-007     | done |
+| S-07 | review-due-cards          | otworzyć sesję powtórki, zobaczyć fiszki po terminie i odsłonić odpowiedź | S-04  | FR-009, US-02             | in-progress |
+| S-08 | rate-and-reschedule-cards | ocenić fiszkę w czterech stopniach i zobaczyć ją w terminie wynikającym z oceny | S-07 | FR-010, FR-011, US-02 | proposed |
+| S-09 | review-newly-saved-cards  | powtarzać fiszkę od razu po jej zapisaniu                         | S-03, S-07    | FR-012, US-02             | proposed |
 
 ## Baseline
 
@@ -61,9 +64,11 @@ Co już jest w kodzie na dzień `2026-11-24` (zbadane automatycznie i potwierdzo
 
 Statusy `done` przy S-01…S-04 wynikają z tego punktu bazowego i z przejścia ścieżki na produkcji (deploy-plan, Etap 6); te wycinki nie przeszły przez `/10x-archive`, więc nie mają wpisów w `## Done` (jest tam tylko S-06).
 
+Dla zakresu powtórek (S-07…S-09, dodany 2026-11-25) punkt bazowy nie był badany ponownie — obowiązuje powyższy, potwierdzony 2026-11-24.
+
 ## Foundations
 
-Brak. Wszystkie warstwy istnieją, a żadna praca przekrojowa nie jest potrzebna, by zaplanować S-05 lub S-06.
+Brak. Wszystkie warstwy istnieją, a żadna praca przekrojowa nie jest potrzebna, by zaplanować S-05…S-09. Nowe dane potrzebne powtórkom wchodzą w pierwszym wycinku, który ich używa (S-07), a nie jako osobne Foundation.
 
 ## Slices
 
@@ -139,6 +144,45 @@ Brak. Wszystkie warstwy istnieją, a żadna praca przekrojowa nie jest potrzebna
 - **Risk:** Guardrail PRD sprawdzony dotąd tylko lokalnie; weryfikacja na produkcji domyka to ryzyko przed zamknięciem kamienia milowego.
 - **Status:** done
 
+### S-07: Sesja powtórki z fiszkami po terminie
+
+- **Outcome:** użytkownik może otworzyć sesję powtórki, zobaczyć swoje fiszki, których termin powtórki minął, i odsłonić odpowiedź.
+- **Change ID:** review-due-cards
+- **PRD refs:** FR-009, US-02
+- **Prerequisites:** S-04
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:**
+  - Co użytkownik widzi, gdy nie ma fiszek do powtórki (pusta kolejka)? — Owner: user. Block: no (do ustalenia w `/10x-plan`).
+- **Risk:** Pierwszy wycinek powtórek, więc obejmuje też to, że każda fiszka ma termin powtórki. Decyzja użytkownika z 2026-11-25: wszystkie wcześniej zapisane fiszki mają pierwszy termin „teraz” i trafiają do pierwszej sesji. Sesja nie może pokazać fiszek innego konta ani zmienić obecnego widoku „Moje fiszki”.
+- **Status:** in-progress
+
+### S-08: Ocena fiszki i kolejny termin powtórki
+
+- **Outcome:** użytkownik może ocenić swoją znajomość fiszki w czterech stopniach i zobaczyć ją ponownie w terminie wynikającym z oceny.
+- **Change ID:** rate-and-reschedule-cards
+- **PRD refs:** FR-010, FR-011, US-02
+- **Prerequisites:** S-07
+- **Parallel with:** S-09
+- **Blockers:** —
+- **Unknowns:**
+  - Co dzieje się z harmonogramem po pominiętych dniach? — Owner: user. Block: no (do ustalenia w `/10x-plan`).
+  - Czy sformułowanie reguły biznesowej (prd-v2, wariant typu SM-2) jest potwierdzone? — Owner: user. Block: no.
+- **Risk:** Rdzeń reguły biznesowej zmiany; dopiero ten wycinek pokazuje, czy powtórki mają sens. Wymagania niefunkcjonalne dla powtórek nie zostały określone.
+- **Status:** proposed
+
+### S-09: Powtarzanie fiszki zaraz po zapisie
+
+- **Outcome:** użytkownik może powtarzać fiszkę od razu po jej zapisaniu.
+- **Change ID:** review-newly-saved-cards
+- **PRD refs:** FR-012, US-02
+- **Prerequisites:** S-03, S-07
+- **Parallel with:** S-08
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** Po zapisie wielu fiszek naraz kolejka może być bardzo długa; krok przeglądu przed zapisem jest dziś jedynym filtrem jakości. Zmiana dotyka przepływu zapisu, więc nie może zepsuć S-03.
+- **Status:** proposed
+
 ## Backlog Handoff
 
 | Roadmap ID | Change ID               | Suggested issue title                                       | Ready for `/10x-plan` | Notes                                  |
@@ -149,14 +193,19 @@ Brak. Wszystkie warstwy istnieją, a żadna praca przekrojowa nie jest potrzebna
 | S-04       | my-flashcards-view      | Widok „Moje fiszki”                                         | no                    | done, wdrożone                         |
 | S-05       | delete-flashcards       | Usuwanie fiszek                                             | no                    | done, zarchiwizowane                   |
 | S-06       | verify-card-isolation   | Potwierdzenie izolacji fiszek między kontami na produkcji   | no                    | done, zarchiwizowane                   |
+| S-07       | review-due-cards        | Sesja powtórki z fiszkami po terminie                       | yes                   | Run `/10x-plan review-due-cards`       |
+| S-08       | rate-and-reschedule-cards | Ocena fiszki i kolejny termin powtórki                    | no                    | czeka na S-07                          |
+| S-09       | review-newly-saved-cards | Powtarzanie fiszki zaraz po zapisie                        | no                    | czeka na S-07                          |
 
 ## Open Roadmap Questions
 
 1. **Czy limit CPU obowiązujący na koncie Cloudflare wystarcza (pomiary 8–79 ms przy planie Free)?** — Owner: user. Block: nie blokuje żadnego wycinka; do sprawdzenia w panelu.
+2. **Kryteria sukcesu Secondary dla powtórek** — nie podano w PRD v2. Owner: user. Block: nie blokuje żadnego wycinka.
+3. **Wymagania niefunkcjonalne dla powtórek** — nie określono w PRD v2. Owner: user. Block: S-08 (nie blokuje planowania).
 
 ## Parked
 
-- **Własny algorytm spaced repetition i tryb nauki** — Why parked: PRD §Non-Goals.
+- **Powiadomienia i przypomnienia o powtórkach** — Why parked: PRD v2 §Non-Goals.
 - **Job deploy w CI** — Why parked: niska złożoność; wdrożenie ręczne działa, a deploy produkcyjny zatwierdza człowiek.
 - **Obserwowalność poza `wrangler tail`** — Why parked: niska złożoność; mała skala (PRD: garstka użytkowników).
 - **`emailRedirectTo` i trasa `/auth/callback`** — Why parked: akceptowalne w MVP (deploy-plan, Etap 2).
