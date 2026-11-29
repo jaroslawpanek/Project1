@@ -7,6 +7,9 @@ const MAX_INTERVAL_DAYS = 36_500;
 // Ease is computed in hundredths (integers) to avoid float drift, e.g. 25 * 2.2 = 55.00000000000001 -> ceil = 56, not 55.
 const MIN_EASE = 130;
 const MAX_EASE = 1000;
+// Defensive bound (not part of SM-2): keeps `repetitions + 1` inside the integer column even if the stored value was
+// written directly through the Data API.
+const MAX_REPETITIONS = 1000;
 
 // SM-2 answer quality (0-5) per grade.
 const QUALITY: Record<ReviewGrade, number> = { again: 1, hard: 3, good: 4, easy: 5 };
@@ -28,7 +31,7 @@ export function scheduleReview(state: ReviewState, grade: ReviewGrade, now: Date
   if (grade !== "again") {
     const miss = 5 - QUALITY[grade];
     ease = clamp(prevEase + 10 - miss * (8 + miss * 2), MIN_EASE, MAX_EASE);
-    repetitions = state.repetitions + 1;
+    repetitions = Math.min(state.repetitions + 1, MAX_REPETITIONS);
     if (repetitions === 1) intervalDays = 1;
     else if (repetitions === 2) intervalDays = 6;
     else intervalDays = Math.min(Math.floor((state.intervalDays * ease + 99) / 100), MAX_INTERVAL_DAYS);

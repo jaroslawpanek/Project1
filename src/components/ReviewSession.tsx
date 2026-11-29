@@ -24,7 +24,8 @@ function cardsLabel(count: number): string {
 }
 
 export default function ReviewSession({ initialCards }: ReviewSessionProps) {
-  const { current, position, total, revealed, finished, saving, error, reveal, rate } = useReviewSession(initialCards);
+  const { current, position, total, rated, revealed, finished, saving, error, reveal, rate } =
+    useReviewSession(initialCards);
   const firstGradeRef = useRef<HTMLButtonElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
@@ -33,6 +34,12 @@ export default function ReviewSession({ initialCards }: ReviewSessionProps) {
   useEffect(() => {
     if (revealed) firstGradeRef.current?.focus();
   }, [revealed]);
+
+  // While saving, the grade buttons are disabled and a browser may drop their focus. After a failed save they are
+  // enabled again, so focus returns to the first one (the error itself is announced by its role="alert").
+  useEffect(() => {
+    if (error) firstGradeRef.current?.focus();
+  }, [error]);
 
   // The grade buttons are replaced by "Pokaż odpowiedź", so focus would fall to <body>: move it to the new card, or to the
   // end-of-session message. Not on the first card, so the page does not steal focus on load.
@@ -45,8 +52,11 @@ export default function ReviewSession({ initialCards }: ReviewSessionProps) {
     return (
       <div ref={doneRef} tabIndex={-1} className="space-y-4 focus:outline-none">
         <p role="status" className="text-lg font-medium">
-          Koniec sesji — przejrzano {total} {cardsLabel(total)}.
+          Koniec sesji — oceniono {rated} {cardsLabel(rated)}.
         </p>
+        {rated < total && (
+          <p className="text-sm text-blue-100/70">Pozostałe fiszki zostały usunięte lub ocenione w innym miejscu.</p>
+        )}
         <p className="text-sm text-blue-100/70">Ocenione fiszki wrócą w wyznaczonym terminie.</p>
         <div className="flex flex-wrap items-center gap-4 text-sm">
           <a href="/dashboard/flashcards" className="text-blue-100/80 underline">

@@ -8,6 +8,8 @@ import type { FlashcardDto, ReviewGrade } from "@/types";
  */
 export function useReviewSession(cards: FlashcardDto[]) {
   const [index, setIndex] = useState(0);
+  // Ratings actually saved by this session (cards that returned 404/409 advance the session but are not counted).
+  const [rated, setRated] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,6 +41,7 @@ export function useReviewSession(cards: FlashcardDto[]) {
           setSaving(false);
           return;
         }
+        if (res.ok) setRated((n) => n + 1);
         setRevealed(false);
         setIndex((i) => i + 1);
         setSaving(false);
@@ -54,6 +57,7 @@ export function useReviewSession(cards: FlashcardDto[]) {
     current,
     position: finished ? total : index + 1,
     total,
+    rated,
     revealed,
     finished,
     saving,

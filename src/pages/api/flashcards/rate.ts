@@ -13,12 +13,17 @@ const rateBodySchema = z.object({
 });
 
 // The Supabase client is untyped, so the scheduling columns are narrowed at runtime.
-// ease_factor is numeric(4,2) and may arrive as a number or a numeric string.
+// ease_factor is numeric(4,2) and may arrive as a number or a numeric string; an empty string, null and other
+// coercible garbage are rejected instead of becoming 0 or NaN.
 const scheduleRowSchema = z.object({
-  due_at: z.string(),
-  interval_days: z.coerce.number(),
-  ease_factor: z.coerce.number(),
-  repetitions: z.coerce.number(),
+  due_at: z.string().refine((value) => Number.isFinite(Date.parse(value))),
+  interval_days: z.number().int().min(0),
+  ease_factor: z
+    .union([z.number(), z.string().min(1)])
+    .transform(Number)
+    // z.number() already rejects NaN and Infinity in zod 4.
+    .pipe(z.number()),
+  repetitions: z.number().int().min(0),
 });
 
 const json = (data: RateFlashcardResponseDto | ApiErrorDto, status = 200) =>

@@ -30,6 +30,8 @@ const cases = [
   // Float math gives 25 * 2.2 = 55.00000000000001, so a float ceil would return 56; integer math returns 55.
   ["25 x 2.20 -> 55 (no float drift)", st(2, 25, 2.2), "good", st(3, 55, 2.2)],
   ["50 x 2.20 -> 110 (no float drift)", st(2, 50, 2.2), "good", st(3, 110, 2.2)],
+  // A stored value written directly through the Data API must not overflow the integer column on the next rating.
+  ["repetitions 2147483647 -> clamped to 1000", st(2147483647, 100, 2.5), "good", st(1000, 250, 2.5)],
 ];
 
 for (const [name, input, grade, expected] of cases) {

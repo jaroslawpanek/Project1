@@ -33,6 +33,7 @@ Zalogowany użytkownik wchodzi w `/dashboard/review`, odsłania odpowiedź, wybi
 - Uwzględniania spóźnienia w interwale, wyrównania terminu do początku dnia i logiki stref czasowych; terminy są co do sekundy (`timestamptz`).
 - Powtórki „Nie pamiętam” w tej samej sesji (krok 7 SM-2) i interwałów krótszych niż dzień.
 - Zmian w „Moje fiszki”, generowaniu, zapisie i usuwaniu; S-09 (powtórka zaraz po zapisie); powiadomień; dziennego limitu; limitu zapytania o fiszki po terminie.
+- Odstępstwa uzgodnione w przeglądzie implementacji (`reviews/impl-review-phases-1-3.md`): (F3) wariant `glass` w `src/components/ui/button.tsx` i zmiana dwóch przycisków „Nie” w `FlashcardList.tsx` z `outline` na `glass` — wyłącznie wygląd (biały tekst na białym tle), bez zmiany zachowania; (F2) `scheduleReview` obcina `repetitions` do 1000; (F5) komunikat końca sesji liczy tylko zapisane oceny („oceniono N …”), a przy fiszkach usuniętych lub ocenionych gdzie indziej dodaje wiersz o pozostałych.
 - Frameworka testów jednostkowych (vitest itp.), dodawania `test-rls` do CI, wygenerowanych typów `Database`.
 - `supabase db push --linked`, wdrożenia Workera i zmian sekretów wykonywanych przez agenta — to kroki człowieka (CLAUDE.md, `deploy-plan.md`); Faza 4 jest listą kontrolną dla człowieka.
 
@@ -42,7 +43,7 @@ Od dołu do góry: najpierw dane i czysta reguła (testowalne bez sieci), potem 
 
 ## Critical Implementation Details
 
-- **Arytmetyka**: współczynnik łatwości trzymaj w setnych jako liczbę całkowitą; interwał to `ceil(prev * easeH / 100)`. Na zmiennych zmiennoprzecinkowych `10 × 1.3` daje `13.000000000000002` i interwał 14 zamiast 13 — przypadek ma być w tabeli testów.
+- **Arytmetyka**: współczynnik łatwości trzymaj w setnych jako liczbę całkowitą; interwał to `ceil(prev * easeH / 100)`. Na zmiennych zmiennoprzecinkowych `25 × 2.2` daje `55.00000000000001` i interwał 56 zamiast 55 (podobnie `50 × 2.2` → 111 zamiast 110) — takie przypadki mają być w tabeli testów. (Poprawka z przeglądu implementacji, F4: pierwotny przykład `10 × 1.3` jest w JavaScript dokładnie `13`, więc nie wykrywał dryfu.)
 - **Kolejność wydania**: nowa trasa czyta nowe kolumny, więc migracja musi trafić na produkcję przed Workerem (stary Worker działa z nowymi kolumnami).
 - **Warunkowy zapis**: `due_at` wraca z PostgREST ze znacznikiem mikrosekund; filtr `eq("due_at", <odczytana wartość>)` musi dopasować ten sam wiersz — ścieżkę 200 w smoke traktuj jako dowód.
 
@@ -84,7 +85,7 @@ Dodaje kolumny stanu SM-2 z ograniczeniami, typy, czystą funkcję liczącą kol
 
 **Intent**: Dać regule testy bez nowej zależności i uruchamiać je w CI.
 
-**Contract**: skrypt importuje `../src/lib/services/review-scheduler.ts`, uruchamia tabelę przypadków z oczekiwanymi wartościami i kończy kodem 1 przy błędzie (styl `check(name, ok)` jak w `test-rls.mjs`). Przypadki minimum: nowa fiszka + Good → (1 powt., 1 dzień, 2.50); kolejne Good → 6, potem 15; Easy z (2,6,2.50) → (3,16,2.60); Hard z (2,6,2.50) → (3,15,2.36); Again z (3,15,2.50) → (0,1,2.50) i łatwość bez zmian; Hard przy 1.40 → 1.30 (podłoga); Easy przy 9.95 → 10.00 (sufit); interwał 36000 × 2.50 → 36500 (obcięcie); `10 × 1.30 → 13` (brak dryfu); `dueAt = now + interval dni`. `package.json`: skrypt `"test:scheduler": "node scripts/test-scheduler.mjs"`. `ci.yml`: krok `npm run test:scheduler` w jobie `ci` po `npx astro check`. `README.md`: wiersz o skrypcie w liście komend (przy `npm run smoke`, `:58`).
+**Contract**: skrypt importuje `../src/lib/services/review-scheduler.ts`, uruchamia tabelę przypadków z oczekiwanymi wartościami i kończy kodem 1 przy błędzie (styl `check(name, ok)` jak w `test-rls.mjs`). Przypadki minimum: nowa fiszka + Good → (1 powt., 1 dzień, 2.50); kolejne Good → 6, potem 15; Easy z (2,6,2.50) → (3,16,2.60); Hard z (2,6,2.50) → (3,15,2.36); Again z (3,15,2.50) → (0,1,2.50) i łatwość bez zmian; Hard przy 1.40 → 1.30 (podłoga); Easy przy 9.95 → 10.00 (sufit); interwał 36000 × 2.50 → 36500 (obcięcie); `25 × 2.20 → 55` i `50 × 2.20 → 110` (brak dryfu; zmiennoprzecinkowy ceil da 56 i 111), `10 × 1.30 → 13` (przypadek brzegowy: dokładna wielokrotność); `dueAt = now + interval dni`. `package.json`: skrypt `"test:scheduler": "node scripts/test-scheduler.mjs"`. `ci.yml`: krok `npm run test:scheduler` w jobie `ci` po `npx astro check`. `README.md`: wiersz o skrypcie w liście komend (przy `npm run smoke`, `:58`).
 
 #### 5. Sprawdzenia RLS nowych kolumn
 
@@ -224,7 +225,7 @@ Lista kontrolna dla człowieka: migracja i Worker trafiają na produkcję w tej 
 
 ### Unit Tests:
 
-- `scripts/test-scheduler.mjs`: tabela przypadków reguły (Good/Hard/Easy/Again, podłoga i sufit łatwości, obcięcie interwału, `10 × 1.30 = 13`, `dueAt`).
+- `scripts/test-scheduler.mjs`: tabela przypadków reguły (Good/Hard/Easy/Again, podłoga i sufit łatwości, obcięcie interwału, `25 × 2.20 = 55`, `50 × 2.20 = 110`, `10 × 1.30 = 13`, obcięcie `repetitions` do 1000, `dueAt`).
 
 ### Integration Tests:
 
@@ -280,20 +281,20 @@ Istniejące fiszki dostają `interval_days=0, ease_factor=2.5, repetitions=0` i 
 
 #### Automated
 
-- [x] 3.1 Lint przechodzi: `npm run lint`
-- [x] 3.2 Kontrola typów przechodzi: `npx astro check`
-- [x] 3.3 Build przechodzi: `npm run build`
-- [x] 3.4 Smoke lokalnie przechodzi: `BASE_URL=http://localhost:4321 npm run smoke`
+- [x] 3.1 Lint przechodzi: `npm run lint` — 298f45e
+- [x] 3.2 Kontrola typów przechodzi: `npx astro check` — 298f45e
+- [x] 3.3 Build przechodzi: `npm run build` — 298f45e
+- [x] 3.4 Smoke lokalnie przechodzi: `BASE_URL=http://localhost:4321 npm run smoke` — 298f45e
 
 #### Manual
 
-- [x] 3.5 Cztery przyciski ocen pojawiają się dopiero po „Pokaż odpowiedź”
-- [x] 3.6 Ocena przesuwa do następnej fiszki, a po odświeżeniu strony oceniona fiszka nie wraca do kolejki
-- [x] 3.7 Po ocenie wszystkich fiszek strona pokazuje „Brak fiszek do powtórki” z najbliższym terminem
-- [x] 3.8 Przy błędzie zapisu (np. serwer zatrzymany) fiszka zostaje, widać komunikat, a przyciski działają ponownie
-- [x] 3.9 Komunikat końca sesji i link „Sprawdź najbliższą powtórkę” działają
-- [x] 3.10 Nawigacja klawiaturą: fokus trafia na przyciski ocen po odsłonięciu i na nową kartę po ocenie
-- [x] 3.11 „Moje fiszki” działa bez zmian
+- [x] 3.5 Cztery przyciski ocen pojawiają się dopiero po „Pokaż odpowiedź” — 298f45e
+- [x] 3.6 Ocena przesuwa do następnej fiszki, a po odświeżeniu strony oceniona fiszka nie wraca do kolejki — 298f45e
+- [x] 3.7 Po ocenie wszystkich fiszek strona pokazuje „Brak fiszek do powtórki” z najbliższym terminem — 298f45e
+- [x] 3.8 Przy błędzie zapisu (np. serwer zatrzymany) fiszka zostaje, widać komunikat, a przyciski działają ponownie — 298f45e
+- [x] 3.9 Komunikat końca sesji i link „Sprawdź najbliższą powtórkę” działają — 298f45e
+- [x] 3.10 Nawigacja klawiaturą: fokus trafia na przyciski ocen po odsłonięciu i na nową kartę po ocenie — 298f45e
+- [x] 3.11 „Moje fiszki” działa bez zmian — 298f45e
 
 ### Phase 4: Weryfikacja wydania (zatwierdza człowiek)
 
