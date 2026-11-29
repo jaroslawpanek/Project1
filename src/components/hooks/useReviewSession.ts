@@ -1,10 +1,16 @@
 import { useCallback, useState } from "react";
-import type { FlashcardDto } from "@/types";
+import { readError } from "@/lib/read-error";
+import type { FlashcardDto, ReviewGrade } from "@/types";
 
-/** In-memory review session state; nothing is persisted and the input list is not refetched. */
+/**
+ * Review session state. Position is kept in memory; ratings are persisted through the API.
+ * The input list is not refetched, so cards that are removed or rated elsewhere stay in this session until it ends.
+ */
 export function useReviewSession(cards: FlashcardDto[]) {
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const total = cards.length;
   const finished = index >= total;
@@ -14,12 +20,35 @@ export function useReviewSession(cards: FlashcardDto[]) {
     setRevealed(true);
   }, []);
 
-  const next = useCallback(() => {
-    // Moving on is only allowed once the answer has been shown.
-    if (!revealed) return;
-    setRevealed(false);
-    setIndex((i) => i + 1);
-  }, [revealed]);
+  const rate = useCallback(
+    async (grade: ReviewGrade) => {
+      // Rating is only allowed once the answer has been shown, and not while a previous save is in flight.
+      if (!current || !revealed || saving) return;
+      setSaving(true);
+      setError(null);
+      try {
+        const res = await fetch("/api/flashcards/rate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: current.id, grade }),
+        });
+        // 404 (card deleted) and 409 (not due or already rated elsewhere) mean there is nothing left to save
+        // for this card, so the session moves on.
+        if (!res.ok && res.status !== 404 && res.status !== 409) {
+          setError(await readError(res, "Nie udało się zapisać oceny. Spróbuj ponownie."));
+          setSaving(false);
+          return;
+        }
+        setRevealed(false);
+        setIndex((i) => i + 1);
+        setSaving(false);
+      } catch {
+        setError("Brak połączenia z serwerem. Spróbuj ponownie.");
+        setSaving(false);
+      }
+    },
+    [current, revealed, saving],
+  );
 
   return {
     current,
@@ -27,7 +56,9 @@ export function useReviewSession(cards: FlashcardDto[]) {
     total,
     revealed,
     finished,
+    saving,
+    error,
     reveal,
-    next,
+    rate,
   };
 }

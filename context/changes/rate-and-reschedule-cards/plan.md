@@ -271,29 +271,29 @@ Istniejące fiszki dostają `interval_days=0, ease_factor=2.5, repetitions=0` i 
 
 #### Automated
 
-- [x] 2.1 Lint przechodzi: `npm run lint`
-- [x] 2.2 Kontrola typów przechodzi: `npx astro check`
-- [x] 2.3 Build przechodzi: `npm run build`
-- [x] 2.4 Smoke lokalnie przechodzi (z nowymi krokami): `BASE_URL=http://localhost:4321 npm run smoke`
+- [x] 2.1 Lint przechodzi: `npm run lint` — 6c55916
+- [x] 2.2 Kontrola typów przechodzi: `npx astro check` — 6c55916
+- [x] 2.3 Build przechodzi: `npm run build` — 6c55916
+- [x] 2.4 Smoke lokalnie przechodzi (z nowymi krokami): `BASE_URL=http://localhost:4321 npm run smoke` — 6c55916
 
 ### Phase 3: Ocena w sesji powtórki
 
 #### Automated
 
-- [ ] 3.1 Lint przechodzi: `npm run lint`
-- [ ] 3.2 Kontrola typów przechodzi: `npx astro check`
-- [ ] 3.3 Build przechodzi: `npm run build`
-- [ ] 3.4 Smoke lokalnie przechodzi: `BASE_URL=http://localhost:4321 npm run smoke`
+- [x] 3.1 Lint przechodzi: `npm run lint`
+- [x] 3.2 Kontrola typów przechodzi: `npx astro check`
+- [x] 3.3 Build przechodzi: `npm run build`
+- [x] 3.4 Smoke lokalnie przechodzi: `BASE_URL=http://localhost:4321 npm run smoke`
 
 #### Manual
 
-- [ ] 3.5 Cztery przyciski ocen pojawiają się dopiero po „Pokaż odpowiedź”
-- [ ] 3.6 Ocena przesuwa do następnej fiszki, a po odświeżeniu strony oceniona fiszka nie wraca do kolejki
-- [ ] 3.7 Po ocenie wszystkich fiszek strona pokazuje „Brak fiszek do powtórki” z najbliższym terminem
-- [ ] 3.8 Przy błędzie zapisu (np. serwer zatrzymany) fiszka zostaje, widać komunikat, a przyciski działają ponownie
-- [ ] 3.9 Komunikat końca sesji i link „Sprawdź najbliższą powtórkę” działają
-- [ ] 3.10 Nawigacja klawiaturą: fokus trafia na przyciski ocen po odsłonięciu i na nową kartę po ocenie
-- [ ] 3.11 „Moje fiszki” działa bez zmian
+- [x] 3.5 Cztery przyciski ocen pojawiają się dopiero po „Pokaż odpowiedź”
+- [x] 3.6 Ocena przesuwa do następnej fiszki, a po odświeżeniu strony oceniona fiszka nie wraca do kolejki
+- [x] 3.7 Po ocenie wszystkich fiszek strona pokazuje „Brak fiszek do powtórki” z najbliższym terminem
+- [x] 3.8 Przy błędzie zapisu (np. serwer zatrzymany) fiszka zostaje, widać komunikat, a przyciski działają ponownie
+- [x] 3.9 Komunikat końca sesji i link „Sprawdź najbliższą powtórkę” działają
+- [x] 3.10 Nawigacja klawiaturą: fokus trafia na przyciski ocen po odsłonięciu i na nową kartę po ocenie
+- [x] 3.11 „Moje fiszki” działa bez zmian
 
 ### Phase 4: Weryfikacja wydania (zatwierdza człowiek)
 

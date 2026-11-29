@@ -48,7 +48,7 @@ export default function FlashcardList({ initialCards, loadFailed = false }: Flas
               <Button variant="destructive" size="sm" onClick={confirmDelete} disabled={busy}>
                 Tak
               </Button>
-              <Button ref={cancelRef} variant="outline" size="sm" onClick={cancelConfirm} disabled={busy}>
+              <Button ref={cancelRef} variant="glass" size="sm" onClick={cancelConfirm} disabled={busy}>
                 Nie
               </Button>
             </div>
@@ -122,7 +122,7 @@ export default function FlashcardList({ initialCards, loadFailed = false }: Flas
                       </Button>
                       <Button
                         ref={cancelRef}
-                        variant="outline"
+                        variant="glass"
                         size="sm"
                         aria-label={`Anuluj usunięcie fiszki: ${name}`}
                         onClick={cancelConfirm}

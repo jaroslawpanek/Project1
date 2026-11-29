@@ -1,11 +1,19 @@
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { useReviewSession } from "@/components/hooks/useReviewSession";
-import type { FlashcardDto } from "@/types";
+import type { FlashcardDto, ReviewGrade } from "@/types";
 
 interface ReviewSessionProps {
   initialCards: FlashcardDto[];
 }
+
+/** Grade buttons in display order, from hardest to easiest. */
+const GRADE_BUTTONS: { grade: ReviewGrade; label: string }[] = [
+  { grade: "again", label: "Nie pamiętam" },
+  { grade: "hard", label: "Trudne" },
+  { grade: "good", label: "Dobre" },
+  { grade: "easy", label: "Łatwe" },
+];
 
 /** Polish form of "fiszka" after a number: 1 fiszkę, 2-4 fiszki, 5+ fiszek (12-14 take "fiszek"). */
 function cardsLabel(count: number): string {
@@ -16,17 +24,17 @@ function cardsLabel(count: number): string {
 }
 
 export default function ReviewSession({ initialCards }: ReviewSessionProps) {
-  const { current, position, total, revealed, finished, reveal, next } = useReviewSession(initialCards);
-  const nextRef = useRef<HTMLButtonElement>(null);
+  const { current, position, total, revealed, finished, saving, error, reveal, rate } = useReviewSession(initialCards);
+  const firstGradeRef = useRef<HTMLButtonElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const doneRef = useRef<HTMLDivElement>(null);
 
-  // After the answer is revealed, keyboard focus moves to "Następna".
+  // After the answer is revealed, keyboard focus moves to the first grade button.
   useEffect(() => {
-    if (revealed) nextRef.current?.focus();
+    if (revealed) firstGradeRef.current?.focus();
   }, [revealed]);
 
-  // "Następna" is replaced by "Pokaż odpowiedź", so focus would fall to <body>: move it to the new card, or to the
+  // The grade buttons are replaced by "Pokaż odpowiedź", so focus would fall to <body>: move it to the new card, or to the
   // end-of-session message. Not on the first card, so the page does not steal focus on load.
   useEffect(() => {
     if (finished) doneRef.current?.focus();
@@ -39,13 +47,15 @@ export default function ReviewSession({ initialCards }: ReviewSessionProps) {
         <p role="status" className="text-lg font-medium">
           Koniec sesji — przejrzano {total} {cardsLabel(total)}.
         </p>
-        <p className="text-sm text-blue-100/70">
-          Termin fiszek zmienia się dopiero po ocenie (ta funkcja pojawi się w kolejnym etapie), więc ponowne wejście
-          rozpocznie sesję od początku.
-        </p>
-        <a href="/dashboard/flashcards" className="text-sm text-blue-100/80 underline">
-          Moje fiszki
-        </a>
+        <p className="text-sm text-blue-100/70">Ocenione fiszki wrócą w wyznaczonym terminie.</p>
+        <div className="flex flex-wrap items-center gap-4 text-sm">
+          <a href="/dashboard/flashcards" className="text-blue-100/80 underline">
+            Moje fiszki
+          </a>
+          <a href="/dashboard/review" className="text-blue-100/80 underline">
+            Sprawdź najbliższą powtórkę
+          </a>
+        </div>
       </div>
     );
   }
@@ -70,9 +80,28 @@ export default function ReviewSession({ initialCards }: ReviewSessionProps) {
       </div>
 
       {revealed ? (
-        <Button ref={nextRef} onClick={next}>
-          Następna
-        </Button>
+        <div className="space-y-3">
+          {error && (
+            <p role="alert" className="rounded-lg border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-200">
+              {error}
+            </p>
+          )}
+          <div role="group" aria-label="Oceń swoją odpowiedź" className="flex flex-wrap gap-2">
+            {GRADE_BUTTONS.map(({ grade, label }, i) => (
+              <Button
+                key={grade}
+                ref={i === 0 ? firstGradeRef : undefined}
+                variant={grade === "good" ? "default" : "glass"}
+                disabled={saving}
+                onClick={() => {
+                  void rate(grade);
+                }}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+        </div>
       ) : (
         <Button onClick={reveal}>Pokaż odpowiedź</Button>
       )}
