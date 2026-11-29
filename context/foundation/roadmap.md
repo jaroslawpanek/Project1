@@ -196,7 +196,7 @@ Brak. Wszystkie warstwy istnieją, a żadna praca przekrojowa nie jest potrzebna
 | S-06       | verify-card-isolation   | Potwierdzenie izolacji fiszek między kontami na produkcji   | no                    | done, zarchiwizowane                   |
 | S-07       | review-due-cards        | Sesja powtórki z fiszkami po terminie                       | no                    | done, zarchiwizowane, wdrożone         |
 | S-08       | rate-and-reschedule-cards | Ocena fiszki i kolejny termin powtórki                    | no                    | done, zarchiwizowane, wdrożone         |
-| S-09       | review-newly-saved-cards | Powtarzanie fiszki zaraz po zapisie                        | yes                   | Run `/10x-plan review-newly-saved-cards` (S-08 zakończone) |
+| S-09       | review-newly-saved-cards | Powtarzanie fiszki zaraz po zapisie                        | no                    | implemented, do archiwizacji           |
 
 ## Open Roadmap Questions
 
