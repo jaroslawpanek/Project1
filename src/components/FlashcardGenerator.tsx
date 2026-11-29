@@ -53,6 +53,10 @@ export default function FlashcardGenerator() {
           <a href="/dashboard/flashcards" className="underline">
             Zobacz Moje fiszki
           </a>
+          {" · "}
+          <a href="/dashboard/review" className="underline">
+            Powtórz teraz
+          </a>
         </p>
       )}
 

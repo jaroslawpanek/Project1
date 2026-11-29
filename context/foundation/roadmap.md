@@ -49,7 +49,7 @@ Osoba uczy się do egzaminu i ma surowy tekst zamiast gotowych fiszek; ręczne d
 | S-06 | verify-card-isolation     | mieć pewność, że jego fiszki są niewidoczne dla innego konta      | S-04          | US-01, FR-006, FR-007     | done |
 | S-07 | review-due-cards          | otworzyć sesję powtórki, zobaczyć fiszki po terminie i odsłonić odpowiedź | S-04  | FR-009, US-02             | done |
 | S-08 | rate-and-reschedule-cards | ocenić fiszkę w czterech stopniach i zobaczyć ją w terminie wynikającym z oceny | S-07 | FR-010, FR-011, US-02 | done |
-| S-09 | review-newly-saved-cards  | powtarzać fiszkę od razu po jej zapisaniu                         | S-03, S-07    | FR-012, US-02             | ready |
+| S-09 | review-newly-saved-cards  | powtarzać fiszkę od razu po jej zapisaniu                         | S-03, S-07    | FR-012, US-02             | in-progress |
 
 ## Baseline
 
@@ -182,7 +182,7 @@ Brak. Wszystkie warstwy istnieją, a żadna praca przekrojowa nie jest potrzebna
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Po zapisie wielu fiszek naraz kolejka może być bardzo długa; krok przeglądu przed zapisem jest dziś jedynym filtrem jakości. Zmiana dotyka przepływu zapisu, więc nie może zepsuć S-03.
-- **Status:** ready
+- **Status:** in-progress
 
 ## Backlog Handoff
 
