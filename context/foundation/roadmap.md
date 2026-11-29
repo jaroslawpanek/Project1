@@ -48,8 +48,8 @@ Osoba uczy się do egzaminu i ma surowy tekst zamiast gotowych fiszek; ręczne d
 | S-05 | delete-flashcards         | skasować niechciane fiszki                                        | S-04          | FR-008                    | done |
 | S-06 | verify-card-isolation     | mieć pewność, że jego fiszki są niewidoczne dla innego konta      | S-04          | US-01, FR-006, FR-007     | done |
 | S-07 | review-due-cards          | otworzyć sesję powtórki, zobaczyć fiszki po terminie i odsłonić odpowiedź | S-04  | FR-009, US-02             | done |
-| S-08 | rate-and-reschedule-cards | ocenić fiszkę w czterech stopniach i zobaczyć ją w terminie wynikającym z oceny | S-07 | FR-010, FR-011, US-02 | proposed |
-| S-09 | review-newly-saved-cards  | powtarzać fiszkę od razu po jej zapisaniu                         | S-03, S-07    | FR-012, US-02             | proposed |
+| S-08 | rate-and-reschedule-cards | ocenić fiszkę w czterech stopniach i zobaczyć ją w terminie wynikającym z oceny | S-07 | FR-010, FR-011, US-02 | ready |
+| S-09 | review-newly-saved-cards  | powtarzać fiszkę od razu po jej zapisaniu                         | S-03, S-07    | FR-012, US-02             | ready |
 
 ## Baseline
 
@@ -168,8 +168,9 @@ Brak. Wszystkie warstwy istnieją, a żadna praca przekrojowa nie jest potrzebna
 - **Unknowns:**
   - Co dzieje się z harmonogramem po pominiętych dniach? — Owner: user. Block: no (do ustalenia w `/10x-plan`).
   - Czy sformułowanie reguły biznesowej (prd-v2, wariant typu SM-2) jest potwierdzone? — Owner: user. Block: no.
+  - Czy algorytm to własny prosty SM-2, czy biblioteka (np. `ts-fsrs`), i czy termin powtórki (`due_at`, dziś zapisywalny przez klienta) ma być zapisywany tylko po stronie serwera? — Owner: user. Block: no (do ustalenia w `/10x-plan`; patrz `context/archive/2026-11-29-review-due-cards/research.md` i `reviews/impl-review.md`, F3).
 - **Risk:** Rdzeń reguły biznesowej zmiany; dopiero ten wycinek pokazuje, czy powtórki mają sens. Wymagania niefunkcjonalne dla powtórek nie zostały określone.
-- **Status:** proposed
+- **Status:** ready
 
 ### S-09: Powtarzanie fiszki zaraz po zapisie
 
@@ -181,7 +182,7 @@ Brak. Wszystkie warstwy istnieją, a żadna praca przekrojowa nie jest potrzebna
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Po zapisie wielu fiszek naraz kolejka może być bardzo długa; krok przeglądu przed zapisem jest dziś jedynym filtrem jakości. Zmiana dotyka przepływu zapisu, więc nie może zepsuć S-03.
-- **Status:** proposed
+- **Status:** ready
 
 ## Backlog Handoff
 
@@ -193,9 +194,9 @@ Brak. Wszystkie warstwy istnieją, a żadna praca przekrojowa nie jest potrzebna
 | S-04       | my-flashcards-view      | Widok „Moje fiszki”                                         | no                    | done, wdrożone                         |
 | S-05       | delete-flashcards       | Usuwanie fiszek                                             | no                    | done, zarchiwizowane                   |
 | S-06       | verify-card-isolation   | Potwierdzenie izolacji fiszek między kontami na produkcji   | no                    | done, zarchiwizowane                   |
-| S-07       | review-due-cards        | Sesja powtórki z fiszkami po terminie                       | yes                   | Run `/10x-plan review-due-cards`       |
-| S-08       | rate-and-reschedule-cards | Ocena fiszki i kolejny termin powtórki                    | no                    | czeka na S-07                          |
-| S-09       | review-newly-saved-cards | Powtarzanie fiszki zaraz po zapisie                        | no                    | czeka na S-07                          |
+| S-07       | review-due-cards        | Sesja powtórki z fiszkami po terminie                       | no                    | done, zarchiwizowane, wdrożone         |
+| S-08       | rate-and-reschedule-cards | Ocena fiszki i kolejny termin powtórki                    | yes                   | Run `/10x-plan rate-and-reschedule-cards` |
+| S-09       | review-newly-saved-cards | Powtarzanie fiszki zaraz po zapisie                        | yes                   | Run `/10x-plan review-newly-saved-cards` (równolegle z S-08) |
 
 ## Open Roadmap Questions
 
