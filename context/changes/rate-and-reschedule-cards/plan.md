@@ -300,8 +300,8 @@ Istniejące fiszki dostają `interval_days=0, ease_factor=2.5, repetitions=0` i 
 
 #### Manual
 
-- [ ] 4.1 Migracja wypchnięta przez człowieka; `npx supabase migration list --linked` pokazuje `20261129140000` po obu stronach
-- [ ] 4.2 Hostowana baza ma trzy nowe kolumny z CHECK-ami, uprawnienia UPDATE dla `authenticated` nienaruszone, istniejące fiszki mają wartości domyślne
-- [ ] 4.3 Worker wdrożony przez człowieka poleceniem `npx wrangler deploy`
-- [ ] 4.4 Odczytowy smoke na produkcji przechodzi
+- [x] 4.1 Migracja wypchnięta przez człowieka; `npx supabase migration list --linked` pokazuje `20261129140000` po obu stronach
+- [x] 4.2 Hostowana baza ma trzy nowe kolumny z CHECK-ami, uprawnienia UPDATE dla `authenticated` nienaruszone, istniejące fiszki mają wartości domyślne
+- [x] 4.3 Worker wdrożony przez człowieka poleceniem `npx wrangler deploy`
+- [x] 4.4 Odczytowy smoke na produkcji przechodzi
 - [ ] 4.5 Jedna fiszka oceniona na produkcji ma `due_at` przesunięty o oczekiwany interwał
