@@ -18,9 +18,14 @@ const flashcards = data ?? [];
         <h1 class="bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-3xl font-bold text-transparent">
           Moje fiszki
         </h1>
-        <a href="/dashboard" class="text-sm text-blue-100/80 underline">
-          Generuj nowe
-        </a>
+        <div class="flex items-center gap-4 text-sm">
+          <a href="/dashboard/review" class="text-blue-100/80 underline">
+            Powtórki
+          </a>
+          <a href="/dashboard" class="text-blue-100/80 underline">
+            Generuj nowe
+          </a>
+        </div>
       </div>
 
       {error && (

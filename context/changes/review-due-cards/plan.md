@@ -224,10 +224,10 @@ Dla małej skali z PRD (garstka użytkowników, małe dane) lista fiszek po term
 
 #### Automated
 
-- [x] 1.1 Migracja stosuje się na czystej lokalnej bazie: `npx supabase db reset`
-- [x] 1.2 Kolumna `due_at` (not null, domyślnie `now()`) istnieje lokalnie
-- [x] 1.3 Istniejące sprawdzenia RLS przechodzą: `node scripts/test-rls.mjs`
-- [x] 1.4 Smoke przechodzi bez zmian: `npm run smoke`
+- [x] 1.1 Migracja stosuje się na czystej lokalnej bazie: `npx supabase db reset` — b042dfe
+- [x] 1.2 Kolumna `due_at` (not null, domyślnie `now()`) istnieje lokalnie — b042dfe
+- [x] 1.3 Istniejące sprawdzenia RLS przechodzą: `node scripts/test-rls.mjs` — b042dfe
+- [x] 1.4 Smoke przechodzi bez zmian: `npm run smoke` — b042dfe
 
 #### Manual
 
@@ -238,17 +238,17 @@ Dla małej skali z PRD (garstka użytkowników, małe dane) lista fiszek po term
 
 #### Automated
 
-- [ ] 2.1 Linting przechodzi: `npm run lint`
-- [ ] 2.2 Sprawdzenie typów i budowanie przechodzą: `npx astro check` i `npm run build`
-- [ ] 2.3 Smoke z poprzednich faz przechodzi: `npm run smoke`
+- [x] 2.1 Linting przechodzi: `npm run lint`
+- [x] 2.2 Sprawdzenie typów i budowanie przechodzą: `npx astro check` i `npm run build`
+- [x] 2.3 Smoke z poprzednich faz przechodzi: `npm run smoke`
 
 #### Manual
 
-- [ ] 2.4 Lokalnie sesja pokazuje fiszki w kolejności `due_at`, potem `created_at`, odsłania odpowiedź, przechodzi dalej i kończy komunikatem
-- [ ] 2.5 Przy `due_at` w przyszłości strona pokazuje „Brak fiszek do powtórki” i poprawny najbliższy termin w strefie Europe/Warsaw
-- [ ] 2.6 Konto bez fiszek widzi „Nie masz jeszcze fiszek” z linkiem do generowania
-- [ ] 2.7 Nawigacja klawiaturą i ogłaszanie licznika działają
-- [ ] 2.8 „Moje fiszki”, generowanie i usuwanie działają bez regresji
+- [x] 2.4 Lokalnie sesja pokazuje fiszki w kolejności `due_at`, potem `created_at`, odsłania odpowiedź, przechodzi dalej i kończy komunikatem
+- [x] 2.5 Przy `due_at` w przyszłości strona pokazuje „Brak fiszek do powtórki” i poprawny najbliższy termin w strefie Europe/Warsaw
+- [x] 2.6 Konto bez fiszek widzi „Nie masz jeszcze fiszek” z linkiem do generowania
+- [x] 2.7 Nawigacja klawiaturą i ogłaszanie licznika działają
+- [x] 2.8 „Moje fiszki”, generowanie i usuwanie działają bez regresji
 
 ### Phase 3: Weryfikacja — smoke i izolacja RLS
 
