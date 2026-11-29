@@ -38,12 +38,15 @@ if (!dueError && dueCards.length === 0 && supabase) {
 }
 
 const error = dueError ?? nextError;
-// Worker runs in UTC, so the time zone is explicit.
-const nextDueLabel = nextDue
-  ? new Intl.DateTimeFormat("pl-PL", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Warsaw" }).format(
-      new Date(nextDue),
-    )
-  : null;
+const nextDueDate = nextDue ? new Date(nextDue) : null;
+// Worker runs in UTC, so the time zone is explicit. An unparsable value (e.g. 'infinity', which a user can
+// write to their own card) must not break the page: the empty state is shown without a date.
+const nextDueLabel =
+  nextDueDate && !Number.isNaN(nextDueDate.getTime())
+    ? new Intl.DateTimeFormat("pl-PL", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Warsaw" }).format(
+        nextDueDate,
+      )
+    : null;
 ---
 
 <Layout title="Powtórki">
@@ -71,14 +74,14 @@ const nextDueLabel = nextDue
 
       {!error && dueCards.length > 0 && <ReviewSession initialCards={dueCards} client:load />}
 
-      {!error && dueCards.length === 0 && nextDueLabel && (
+      {!error && dueCards.length === 0 && nextDue && (
         <div class="space-y-2">
           <p class="text-lg font-medium">Brak fiszek do powtórki</p>
-          <p class="text-sm text-blue-100/70">Najbliższa powtórka: {nextDueLabel}</p>
+          {nextDueLabel && <p class="text-sm text-blue-100/70">Najbliższa powtórka: {nextDueLabel}</p>}
         </div>
       )}
 
-      {!error && dueCards.length === 0 && !nextDueLabel && (
+      {!error && dueCards.length === 0 && !nextDue && (
         <p class="text-blue-100/70">
           Nie masz jeszcze fiszek.{" "}
           <a href="/dashboard" class="underline">

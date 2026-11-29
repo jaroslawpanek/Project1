@@ -146,7 +146,9 @@ try {
   check("updated_at advances on update", upd.data && upd.data.updated_at > before);
 
   // due_at (review session query): protected like the rest of the row. Needs the add_flashcards_due_at migration.
-  const dueQuery = (client) => client.from("flashcards").select("id").lte("due_at", new Date().toISOString());
+  // The 60 s margin absorbs clock skew between this runner and the database (due_at defaults to the DB's now()).
+  const dueCutoff = () => new Date(Date.now() + 60_000).toISOString();
+  const dueQuery = (client) => client.from("flashcards").select("id").lte("due_at", dueCutoff());
   const dueA = await dueQuery(A.c);
   check("A's due query includes own row", !dueA.error && !!dueA.data?.some((r) => r.id === rowId), dueA.error?.message);
   const dueB = await dueQuery(B.c);
@@ -167,6 +169,16 @@ try {
     "A's due query excludes own row once due_at is in the future",
     !dueAfter.error && !dueAfter.data.some((r) => r.id === rowId),
     dueAfter.error?.message,
+  );
+
+  // A non-finite due_at is rejected by the CHECK constraint and the stored value stays unchanged.
+  const infinite = await A.c.from("flashcards").update({ due_at: "infinity" }).eq("id", rowId).select();
+  check("A cannot store a non-finite due_at", infinite.error?.code === "23514", infinite.error?.code);
+  const dueStill = await A.c.from("flashcards").select("due_at").eq("id", rowId).single();
+  check(
+    "due_at is unchanged after the rejected update",
+    !dueStill.error && dueStill.data?.due_at !== "infinity",
+    dueStill.error?.message,
   );
 
   // A can delete own row

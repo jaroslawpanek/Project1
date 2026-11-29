@@ -135,7 +135,9 @@ const allSteps = [
     "review session includes the saved card",
     async () => {
       const res = await request("/dashboard/review");
-      // A fresh card is due immediately (due_at = insert time). Report an impossible status when its id is missing.
+      // A fresh card is due immediately (due_at = insert time). The island renders only the first due card, so this
+      // relies on the fresh account created above having no other cards. Report an impossible status when the id
+      // is missing.
       return cardId && res.body.includes(`data-review-card-id="${cardId}"`) ? res : { ...res, status: 0 };
     },
     { status: 200 },
