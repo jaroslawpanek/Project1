@@ -231,32 +231,32 @@ Dla małej skali z PRD (garstka użytkowników, małe dane) lista fiszek po term
 
 #### Manual
 
-- [ ] 1.5 Po `supabase db push --linked` (zatwierdza człowiek) kolumna istnieje na hostowanym projekcie, a GRANT dla `authenticated` jest nienaruszony
-- [ ] 1.6 Wcześniej zapisane fiszki na hostowanym projekcie mają `due_at` równe chwili migracji
+- [x] 1.5 Po `supabase db push --linked` (zatwierdza człowiek) kolumna istnieje na hostowanym projekcie, a GRANT dla `authenticated` jest nienaruszony
+- [x] 1.6 Wcześniej zapisane fiszki na hostowanym projekcie mają `due_at` równe chwili migracji
 
 ### Phase 2: Strona i wyspa sesji powtórki
 
 #### Automated
 
-- [x] 2.1 Linting przechodzi: `npm run lint`
-- [x] 2.2 Sprawdzenie typów i budowanie przechodzą: `npx astro check` i `npm run build`
-- [x] 2.3 Smoke z poprzednich faz przechodzi: `npm run smoke`
+- [x] 2.1 Linting przechodzi: `npm run lint` — 5aeb7b9
+- [x] 2.2 Sprawdzenie typów i budowanie przechodzą: `npx astro check` i `npm run build` — 5aeb7b9
+- [x] 2.3 Smoke z poprzednich faz przechodzi: `npm run smoke` — 5aeb7b9
 
 #### Manual
 
-- [x] 2.4 Lokalnie sesja pokazuje fiszki w kolejności `due_at`, potem `created_at`, odsłania odpowiedź, przechodzi dalej i kończy komunikatem
-- [x] 2.5 Przy `due_at` w przyszłości strona pokazuje „Brak fiszek do powtórki” i poprawny najbliższy termin w strefie Europe/Warsaw
-- [x] 2.6 Konto bez fiszek widzi „Nie masz jeszcze fiszek” z linkiem do generowania
-- [x] 2.7 Nawigacja klawiaturą i ogłaszanie licznika działają
-- [x] 2.8 „Moje fiszki”, generowanie i usuwanie działają bez regresji
+- [x] 2.4 Lokalnie sesja pokazuje fiszki w kolejności `due_at`, potem `created_at`, odsłania odpowiedź, przechodzi dalej i kończy komunikatem — 5aeb7b9
+- [x] 2.5 Przy `due_at` w przyszłości strona pokazuje „Brak fiszek do powtórki” i poprawny najbliższy termin w strefie Europe/Warsaw — 5aeb7b9
+- [x] 2.6 Konto bez fiszek widzi „Nie masz jeszcze fiszek” z linkiem do generowania — 5aeb7b9
+- [x] 2.7 Nawigacja klawiaturą i ogłaszanie licznika działają — 5aeb7b9
+- [x] 2.8 „Moje fiszki”, generowanie i usuwanie działają bez regresji — 5aeb7b9
 
 ### Phase 3: Weryfikacja — smoke i izolacja RLS
 
 #### Automated
 
-- [ ] 3.1 Smoke z nowymi krokami przechodzi: `npm run smoke`
-- [ ] 3.2 Sprawdzenia RLS z nowymi asercjami przechodzą lokalnie: `node scripts/test-rls.mjs`
-- [ ] 3.3 Linting przechodzi: `npm run lint`
+- [x] 3.1 Smoke z nowymi krokami przechodzi: `npm run smoke`
+- [x] 3.2 Sprawdzenia RLS z nowymi asercjami przechodzą lokalnie: `node scripts/test-rls.mjs`
+- [x] 3.3 Linting przechodzi: `npm run lint`
 
 #### Manual
 

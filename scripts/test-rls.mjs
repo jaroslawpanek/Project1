@@ -145,6 +145,30 @@ try {
   const upd = await A.c.from("flashcards").update({ back: "A-A2" }).eq("id", rowId).select().single();
   check("updated_at advances on update", upd.data && upd.data.updated_at > before);
 
+  // due_at (review session query): protected like the rest of the row. Needs the add_flashcards_due_at migration.
+  const dueQuery = (client) => client.from("flashcards").select("id").lte("due_at", new Date().toISOString());
+  const dueA = await dueQuery(A.c);
+  check("A's due query includes own row", !dueA.error && !!dueA.data?.some((r) => r.id === rowId), dueA.error?.message);
+  const dueB = await dueQuery(B.c);
+  check(
+    "B's due query does not include A's row",
+    !dueB.error && !dueB.data.some((r) => r.id === rowId),
+    dueB.error?.message,
+  );
+
+  const future = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+  const dueUpdB = await B.c.from("flashcards").update({ due_at: future }).eq("id", rowId).select();
+  check("B cannot update A's due_at", !dueUpdB.error && dueUpdB.data.length === 0, dueUpdB.error?.message);
+
+  const dueUpdA = await A.c.from("flashcards").update({ due_at: future }).eq("id", rowId).select();
+  check("A can update own due_at", !dueUpdA.error && dueUpdA.data.length === 1, dueUpdA.error?.message);
+  const dueAfter = await dueQuery(A.c);
+  check(
+    "A's due query excludes own row once due_at is in the future",
+    !dueAfter.error && !dueAfter.data.some((r) => r.id === rowId),
+    dueAfter.error?.message,
+  );
+
   // A can delete own row
   const delA = await A.c.from("flashcards").delete().eq("id", rowId).select();
   check("A can delete own row", !delA.error && delA.data.length === 1);

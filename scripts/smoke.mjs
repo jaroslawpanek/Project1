@@ -70,6 +70,12 @@ const allSteps = [
   ["home renders", () => request("/"), { status: 200 }, "all"],
   ["dashboard redirects anonymous user", () => request("/dashboard"), { status: 302, location: "/auth/signin" }, "all"],
   [
+    "review redirects anonymous user",
+    () => request("/dashboard/review"),
+    { status: 302, location: "/auth/signin" },
+    "all",
+  ],
+  [
     "generate API rejects anonymous user",
     () => request("/api/flashcards/generate", { method: "POST", json: { text: "smoke" } }),
     { status: 401 },
@@ -121,6 +127,16 @@ const allSteps = [
       cardId = /data-flashcard-id="([0-9a-f-]{36})"/.exec(res.body)?.[1];
       // Report an impossible status when no card id was found, so the delete steps below fail loudly.
       return cardId ? res : { ...res, status: 0 };
+    },
+    { status: 200 },
+    "write",
+  ],
+  [
+    "review session includes the saved card",
+    async () => {
+      const res = await request("/dashboard/review");
+      // A fresh card is due immediately (due_at = insert time). Report an impossible status when its id is missing.
+      return cardId && res.body.includes(`data-review-card-id="${cardId}"`) ? res : { ...res, status: 0 };
     },
     { status: 200 },
     "write",
