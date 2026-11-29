@@ -47,7 +47,7 @@ Osoba uczy się do egzaminu i ma surowy tekst zamiast gotowych fiszek; ręczne d
 | S-04 | my-flashcards-view        | wejść w „Moje fiszki” i zobaczyć wszystkie swoje fiszki           | S-03          | FR-007                    | done   |
 | S-05 | delete-flashcards         | skasować niechciane fiszki                                        | S-04          | FR-008                    | done |
 | S-06 | verify-card-isolation     | mieć pewność, że jego fiszki są niewidoczne dla innego konta      | S-04          | US-01, FR-006, FR-007     | done |
-| S-07 | review-due-cards          | otworzyć sesję powtórki, zobaczyć fiszki po terminie i odsłonić odpowiedź | S-04  | FR-009, US-02             | in-progress |
+| S-07 | review-due-cards          | otworzyć sesję powtórki, zobaczyć fiszki po terminie i odsłonić odpowiedź | S-04  | FR-009, US-02             | done |
 | S-08 | rate-and-reschedule-cards | ocenić fiszkę w czterech stopniach i zobaczyć ją w terminie wynikającym z oceny | S-07 | FR-010, FR-011, US-02 | proposed |
 | S-09 | review-newly-saved-cards  | powtarzać fiszkę od razu po jej zapisaniu                         | S-03, S-07    | FR-012, US-02             | proposed |
 
@@ -155,7 +155,7 @@ Brak. Wszystkie warstwy istnieją, a żadna praca przekrojowa nie jest potrzebna
 - **Unknowns:**
   - Co użytkownik widzi, gdy nie ma fiszek do powtórki (pusta kolejka)? — Owner: user. Block: no (do ustalenia w `/10x-plan`).
 - **Risk:** Pierwszy wycinek powtórek, więc obejmuje też to, że każda fiszka ma termin powtórki. Decyzja użytkownika z 2026-11-25: wszystkie wcześniej zapisane fiszki mają pierwszy termin „teraz” i trafiają do pierwszej sesji. Sesja nie może pokazać fiszek innego konta ani zmienić obecnego widoku „Moje fiszki”.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-08: Ocena fiszki i kolejny termin powtórki
 
@@ -215,6 +215,8 @@ Brak. Wszystkie warstwy istnieją, a żadna praca przekrojowa nie jest potrzebna
 ## Milestone History
 
 ## Done
+
+- **S-07: użytkownik może otworzyć sesję powtórki, zobaczyć swoje fiszki, których termin powtórki minął, i odsłonić odpowiedź.** — Archived 2026-11-29 → `context/archive/2026-11-29-review-due-cards/`. Lesson: —.
 
 - **S-06: użytkownik może polegać na tym, że jego fiszki nie są widoczne ani dostępne dla żadnego innego konta** — Archived 2026-11-24 → `context/archive/2026-11-24-verify-card-isolation/`. Lesson: —.
 
