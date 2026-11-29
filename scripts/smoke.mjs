@@ -22,7 +22,7 @@ function storeCookies(response) {
   }
 }
 
-async function request(path, { method = "GET", form, json } = {}) {
+async function request(path, { method = "GET", form, json, origin = BASE_URL } = {}) {
   let body;
   let contentType;
   if (json !== undefined) {
@@ -37,7 +37,7 @@ async function request(path, { method = "GET", form, json } = {}) {
     redirect: "manual",
     headers: {
       Cookie: cookieHeader(),
-      Origin: BASE_URL,
+      Origin: origin,
       ...(contentType ? { "Content-Type": contentType } : {}),
     },
     body,
@@ -92,6 +92,16 @@ const allSteps = [
     "readonly",
   ],
   [
+    "rate API rejects anonymous user",
+    () =>
+      request("/api/flashcards/rate", {
+        method: "POST",
+        json: { id: "00000000-0000-4000-8000-000000000000", grade: "good" },
+      }),
+    { status: 401 },
+    "readonly",
+  ],
+  [
     "signup creates account",
     () => request("/api/auth/signup", { method: "POST", form: { email, password } }),
     { status: 302, location: "/auth/confirm-email" },
@@ -141,6 +151,66 @@ const allSteps = [
       return cardId && res.body.includes(`data-review-card-id="${cardId}"`) ? res : { ...res, status: 0 };
     },
     { status: 200 },
+    "write",
+  ],
+  // The rating steps below rely on the fresh account created above: the card is due and never rated before.
+  [
+    "rate API rejects an invalid grade",
+    () => request("/api/flashcards/rate", { method: "POST", json: { id: cardId, grade: "perfect" } }),
+    { status: 400 },
+    "write",
+  ],
+  [
+    "rate API rejects a foreign origin",
+    () =>
+      request("/api/flashcards/rate", {
+        method: "POST",
+        json: { id: cardId, grade: "good" },
+        origin: "https://evil.example.com",
+      }),
+    { status: 403 },
+    "write",
+  ],
+  [
+    "rate API returns 404 for an unknown card",
+    () =>
+      request("/api/flashcards/rate", {
+        method: "POST",
+        json: { id: "00000000-0000-4000-8000-000000000000", grade: "good" },
+      }),
+    { status: 404 },
+    "write",
+  ],
+  [
+    "rate API reschedules the card",
+    async () => {
+      const res = await request("/api/flashcards/rate", { method: "POST", json: { id: cardId, grade: "good" } });
+      let dueAt;
+      try {
+        dueAt = Date.parse(JSON.parse(res.body).dueAt);
+      } catch {
+        dueAt = NaN;
+      }
+      // The first "good" rating schedules the card 1 day ahead; report an impossible status otherwise.
+      return dueAt >= Date.now() + 23 * 3_600_000 ? res : { ...res, status: 0 };
+    },
+    { status: 200 },
+    "write",
+  ],
+  [
+    "review session no longer offers the rated card",
+    async () => {
+      const res = await request("/dashboard/review");
+      const ok = !res.body.includes(`data-review-card-id="${cardId}"`) && res.body.includes("Brak fiszek do powtórki");
+      return ok ? res : { ...res, status: 0 };
+    },
+    { status: 200 },
+    "write",
+  ],
+  [
+    "rate API rejects rating the same card twice",
+    () => request("/api/flashcards/rate", { method: "POST", json: { id: cardId, grade: "good" } }),
+    { status: 409 },
     "write",
   ],
   [

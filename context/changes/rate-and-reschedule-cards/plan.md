@@ -261,20 +261,20 @@ Istniejące fiszki dostają `interval_days=0, ease_factor=2.5, repetitions=0` i 
 
 #### Automated
 
-- [x] 1.1 Migracja stosuje się czysto na lokalnym Supabase: `npx supabase migration up`
-- [x] 1.2 Test funkcji harmonogramu przechodzi: `npm run test:scheduler`
-- [x] 1.3 Sprawdzenia RLS przechodzą (z nowymi): `node scripts/test-rls.mjs`
-- [x] 1.4 Lint przechodzi: `npm run lint`
-- [x] 1.5 Kontrola typów przechodzi: `npx astro check`
+- [x] 1.1 Migracja stosuje się czysto na lokalnym Supabase: `npx supabase migration up` — 97b3056
+- [x] 1.2 Test funkcji harmonogramu przechodzi: `npm run test:scheduler` — 97b3056
+- [x] 1.3 Sprawdzenia RLS przechodzą (z nowymi): `node scripts/test-rls.mjs` — 97b3056
+- [x] 1.4 Lint przechodzi: `npm run lint` — 97b3056
+- [x] 1.5 Kontrola typów przechodzi: `npx astro check` — 97b3056
 
 ### Phase 2: Trasa API oceny
 
 #### Automated
 
-- [ ] 2.1 Lint przechodzi: `npm run lint`
-- [ ] 2.2 Kontrola typów przechodzi: `npx astro check`
-- [ ] 2.3 Build przechodzi: `npm run build`
-- [ ] 2.4 Smoke lokalnie przechodzi (z nowymi krokami): `BASE_URL=http://localhost:4321 npm run smoke`
+- [x] 2.1 Lint przechodzi: `npm run lint`
+- [x] 2.2 Kontrola typów przechodzi: `npx astro check`
+- [x] 2.3 Build przechodzi: `npm run build`
+- [x] 2.4 Smoke lokalnie przechodzi (z nowymi krokami): `BASE_URL=http://localhost:4321 npm run smoke`
 
 ### Phase 3: Ocena w sesji powtórki
 
