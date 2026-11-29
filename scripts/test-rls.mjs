@@ -181,6 +181,53 @@ try {
     dueStill.error?.message,
   );
 
+  // SM-2 review state: defaults, owner isolation, owner-writable (documented decision) and CHECK bounds.
+  // Needs the add_flashcards_review_state migration.
+  const stateOf = () =>
+    A.c.from("flashcards").select("interval_days, ease_factor, repetitions").eq("id", rowId).single();
+  const stateIs = (d, interval, ease, reps) =>
+    !!d && d.interval_days === interval && Number(d.ease_factor) === ease && d.repetitions === reps;
+
+  const stateFresh = await stateOf();
+  check(
+    "fresh row has the default review state (0, 2.5, 0)",
+    !stateFresh.error && stateIs(stateFresh.data, 0, 2.5, 0),
+    stateFresh.error?.message,
+  );
+
+  const stateUpdB = await B.c
+    .from("flashcards")
+    .update({ interval_days: 6, ease_factor: 2.36, repetitions: 2 })
+    .eq("id", rowId)
+    .select();
+  check("B cannot update A's review state", !stateUpdB.error && stateUpdB.data.length === 0, stateUpdB.error?.message);
+
+  const stateUpdA = await A.c
+    .from("flashcards")
+    .update({ interval_days: 6, ease_factor: 2.36, repetitions: 2 })
+    .eq("id", rowId)
+    .select();
+  check("A can update own review state", !stateUpdA.error && stateUpdA.data.length === 1, stateUpdA.error?.message);
+
+  const badStates = [
+    ["ease_factor 1.29", { ease_factor: 1.29 }],
+    ["ease_factor 10.01", { ease_factor: 10.01 }],
+    ["interval_days -1", { interval_days: -1 }],
+    ["interval_days 36501", { interval_days: 36501 }],
+    ["repetitions -1", { repetitions: -1 }],
+  ];
+  for (const [label, patch] of badStates) {
+    const bad = await A.c.from("flashcards").update(patch).eq("id", rowId).select();
+    check(`A cannot store ${label}`, bad.error?.code === "23514", bad.error?.code);
+  }
+
+  const stateStill = await stateOf();
+  check(
+    "review state is unchanged after the rejected updates (6, 2.36, 2)",
+    !stateStill.error && stateIs(stateStill.data, 6, 2.36, 2),
+    stateStill.error?.message,
+  );
+
   // A can delete own row
   const delA = await A.c.from("flashcards").delete().eq("id", rowId).select();
   check("A can delete own row", !delA.error && delA.data.length === 1);

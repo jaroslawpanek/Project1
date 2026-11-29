@@ -56,6 +56,7 @@ npm run dev
 - `npm run lint:fix` - Auto-fix ESLint issues
 - `npm run format` - Run Prettier
 - `npm run smoke` - Smoke test the auth flow against a running server (`BASE_URL`, defaults to `http://localhost:4321`; write mode against a non-local host needs `SMOKE_ALLOW_WRITE=1`)
+- `npm run test:scheduler` - Unit-test the SM-2 review scheduling rule (`src/lib/services/review-scheduler.ts`); no server or database needed
 
 ## Project Structure
 

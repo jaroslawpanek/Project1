@@ -27,6 +27,23 @@ export interface DeleteFlashcardsResponseDto {
   deleted: number;
 }
 
+/** Rating buttons of a review session, from hardest to easiest. */
+export const REVIEW_GRADES = ["again", "hard", "good", "easy"] as const;
+export type ReviewGrade = (typeof REVIEW_GRADES)[number];
+
+/** SM-2 scheduling state of a flashcard. */
+export interface ReviewState {
+  intervalDays: number;
+  easeFactor: number;
+  repetitions: number;
+}
+
+export interface RateFlashcardResponseDto {
+  /** ISO timestamp of the next review. */
+  dueAt: string;
+  intervalDays: number;
+}
+
 export interface ApiErrorDto {
   error: string;
 }
