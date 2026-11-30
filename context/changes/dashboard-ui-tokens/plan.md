@@ -292,29 +292,29 @@ No data or schema changes. Rollback is a git revert of the change commits; `.dar
 
 #### Automated
 
-- [x] 1.1 Files exist: `src/components/ui/textarea.tsx`, `src/components/ui/checkbox.tsx`, `src/components/ui/alert.tsx`
-- [x] 1.2 `button.tsx` unchanged: `git diff --stat -- src/components/ui/button.tsx` is empty
-- [x] 1.3 Linting passes: `npm run lint`
-- [x] 1.4 Type check passes: `npx astro check`
+- [x] 1.1 Files exist: `src/components/ui/textarea.tsx`, `src/components/ui/checkbox.tsx`, `src/components/ui/alert.tsx` — 96be346
+- [x] 1.2 `button.tsx` unchanged: `git diff --stat -- src/components/ui/button.tsx` is empty — 96be346
+- [x] 1.3 Linting passes: `npm run lint` — 96be346
+- [x] 1.4 Type check passes: `npx astro check` — 96be346
 - [ ] 1.5 Smoke after dependency change: `npm run smoke`
 
 #### Manual
 
-- [x] 1.6 `git diff package.json` shows only the dependency the shadcn CLI added (if any)
+- [x] 1.6 `git diff package.json` shows only the dependency the shadcn CLI added (if any) — 96be346
 
 ### Phase 2: Token values
 
 #### Automated
 
-- [ ] 2.1 Only the intended CSS changed: `git diff --stat` lists `global.css` and the new record file in this phase
-- [ ] 2.2 `:root` untouched: `git diff -U0 src/styles/global.css` shows no hunk before the `.dark` block except the optional `@theme inline` additions
-- [ ] 2.3 Build passes: `npm run build`
-- [ ] 2.4 Linting passes: `npm run lint`
+- [x] 2.1 Only the intended CSS changed: `git diff --stat` lists `global.css` and the new record file in this phase
+- [x] 2.2 `:root` untouched: `git diff -U0 src/styles/global.css` shows no hunk before the `.dark` block except the optional `@theme inline` additions
+- [x] 2.3 Build passes: `npm run build`
+- [x] 2.4 Linting passes: `npm run lint`
 
 #### Manual
 
-- [ ] 2.5 Landing, sign-in and `/dashboard/flashcards` look unchanged (screenshots before/after)
-- [ ] 2.6 Contrast values recorded in `token-values.md` meet the target
+- [x] 2.5 Landing, sign-in and `/dashboard/flashcards` look unchanged (screenshots before/after)
+- [x] 2.6 Contrast values recorded in `token-values.md` meet the target
 
 ### Phase 3: Dashboard view on tokens and components
 
