@@ -295,29 +295,29 @@ No data or schema migration. Removing `scripts/test-rls.mjs` removes the only re
 
 #### Automated
 
-- [x] 1.1 Dependency installs and lockfile updates: `npm install`
-- [x] 1.2 Harness tests pass against the local stack: `npm run test:integration`
-- [x] 1.3 Suite refuses a non-local target: `SUPABASE_URL=https://example.supabase.co npm run test:integration` exits non-zero with the guard message
-- [x] 1.4 Linting passes: `npm run lint`
-- [x] 1.5 Typecheck passes: `npx astro check`
+- [x] 1.1 Dependency installs and lockfile updates: `npm install` — fd8d80d
+- [x] 1.2 Harness tests pass against the local stack: `npm run test:integration` — fd8d80d
+- [x] 1.3 Suite refuses a non-local target: `SUPABASE_URL=https://example.supabase.co npm run test:integration` exits non-zero with the guard message — fd8d80d
+- [x] 1.4 Linting passes: `npm run lint` — fd8d80d
+- [x] 1.5 Typecheck passes: `npx astro check` — fd8d80d
 
 #### Manual
 
-- [x] 1.6 With the app server stopped, `npm run test:integration` fails fast with a message naming `BASE_URL`
-- [x] 1.7 Run completes in a reasonable time (a few seconds) on a developer machine
+- [x] 1.6 With the app server stopped, `npm run test:integration` fails fast with a message naming `BASE_URL` — fd8d80d
+- [x] 1.7 Run completes in a reasonable time (a few seconds) on a developer machine — fd8d80d
 
 ### Phase 2: DB-level isolation (risk #1)
 
 #### Automated
 
-- [ ] 2.1 RLS suite passes: `npm run test:integration`
-- [ ] 2.2 Script is gone and nothing in `package.json`/`README.md`/`.github/` references it
-- [ ] 2.3 Linting and typecheck pass: `npm run lint` and `npx astro check`
+- [x] 2.1 RLS suite passes: `npm run test:integration`
+- [x] 2.2 Script is gone and nothing in `package.json`/`README.md`/`.github/` references it
+- [x] 2.3 Linting and typecheck pass: `npm run lint` and `npx astro check`
 
 #### Manual
 
-- [ ] 2.4 Mutation check: weakening one RLS policy locally turns the cross-account tests red; policy restored afterwards
-- [ ] 2.5 Every original `test-rls.mjs` check has a named counterpart (mapping reviewed)
+- [x] 2.4 Mutation check: weakening one RLS policy locally turns the cross-account tests red; policy restored afterwards
+- [x] 2.5 Every original `test-rls.mjs` check has a named counterpart (mapping reviewed)
 
 ### Phase 3: API authorization (risks #4 and #7)
 
