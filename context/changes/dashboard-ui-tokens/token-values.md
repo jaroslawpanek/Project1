@@ -43,4 +43,18 @@ Not measured: text on the `primary` button fill (`primary-foreground` `oklch(0.1
 
 ## State matrix
 
-Filled in Phase 4.
+View: `/dashboard` (`FlashcardGeneratorView`). Kitchen sink: `src/dev/kitchen-sink.astro`, served as `/dev/kitchen-sink` by `astro dev` only (route injected in `astro.config.mjs`; absent from `dist/`). Screenshots: `context/changes/dashboard-ui-tokens/screenshots/` (desktop + 390 px iframe).
+
+| state | status | how it is shown / verified |
+| --- | --- | --- |
+| default | shown | sink section 1; tokens and `ui/` components only (scan = 0) |
+| hover | manual | not forceable by props; steps are on the sink page; token-driven (`accent`, `primary/90`) |
+| focus-visible | shown + measured | Tab ring visible on „Wyloguj” (`desktop-3-focus-visible-wyloguj.png`); scripted check: 19 enabled focusables on the sink all show a box-shadow ring (the only 2 without are Radix `aria-hidden`, `tabindex=-1` bubble inputs, not real controls) |
+| disabled | shown | sink section 4 (saving): fields, checkboxes and buttons dimmed but readable (`disabled:opacity-50`) |
+| error | shown | sink section 5: too-long text shows a message next to the field (`… — tekst jest za długi, skróć go.`) plus `aria-invalid`; server error in `Alert variant="destructive"` |
+| empty | shown | sink section 6: dashed placeholder explaining what to do before the first generation |
+| loading | shown | sink section 7: spinner + „Może potrwać do minuty…” in the fixed-height status slot, skeleton in place of proposals, fields disabled |
+
+Layout jump check at 390 px: row height 36 px and button offset 8 px are identical in the idle (`empty`) and `loading` sections (measured in the sink iframe); the error section's row is 48 px because the message wraps to two lines (not a loading transition).
+
+Accessible names: 0 enabled controls on the sink without a name (scripted check).

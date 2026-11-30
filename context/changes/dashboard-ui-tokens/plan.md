@@ -320,31 +320,31 @@ No data or schema changes. Rollback is a git revert of the change commits; `.dar
 
 #### Automated
 
-- [x] 3.1 Hardcoded-value scan on the 4 view files returns 0 matches
-- [x] 3.2 Type check passes: `npx astro check`
-- [x] 3.3 Linting passes: `npm run lint`
-- [x] 3.4 Build passes: `npm run build`
-- [x] 3.5 Hook API unchanged: `git diff --stat -- src/components/hooks/useFlashcardGenerator.ts` is empty
+- [x] 3.1 Hardcoded-value scan on the 4 view files returns 0 matches — 729e121
+- [x] 3.2 Type check passes: `npx astro check` — 729e121
+- [x] 3.3 Linting passes: `npm run lint` — 729e121
+- [x] 3.4 Build passes: `npm run build` — 729e121
+- [x] 3.5 Hook API unchanged: `git diff --stat -- src/components/hooks/useFlashcardGenerator.ts` is empty — 729e121
 
 #### Manual
 
-- [x] 3.6 In `npm run dev`, generating, editing and saving flashcards on `/dashboard` works as before
-- [x] 3.7 Navigation links and „Wyloguj” work; signed-out visit to `/dashboard` still redirects to `/auth/signin`
-- [x] 3.8 Screenshots desktop + 390 px show the dark glass look close to the original
+- [x] 3.6 In `npm run dev`, generating, editing and saving flashcards on `/dashboard` works as before — 729e121
+- [x] 3.7 Navigation links and „Wyloguj” work; signed-out visit to `/dashboard` still redirects to `/auth/signin` — 729e121
+- [x] 3.8 Screenshots desktop + 390 px show the dark glass look close to the original — 729e121
 
 ### Phase 4: States and visual gate
 
 #### Automated
 
-- [ ] 4.1 Hardcoded-value scan on the view files still returns 0 matches
-- [ ] 4.2 Kitchen sink is dev-only: build output contains no `kitchen-sink` page
-- [ ] 4.3 Type check, lint and build pass: `npx astro check`, `npm run lint`, `npm run build`
+- [x] 4.1 Hardcoded-value scan on the view files still returns 0 matches
+- [x] 4.2 Kitchen sink is dev-only: build output contains no `kitchen-sink` page
+- [x] 4.3 Type check, lint and build pass: `npx astro check`, `npm run lint`, `npm run build`
 
 #### Manual
 
-- [ ] 4.4 Desktop and 390 px kitchen-sink screenshots saved under `context/changes/dashboard-ui-tokens/screenshots/`
-- [ ] 4.5 Each of the 7 states is shown or marked N/A with a reason; Tab shows a visible ring on every control; every control has an accessible name
-- [ ] 4.6 Loading → proposals transition has no visible layout jump
+- [x] 4.4 Desktop and 390 px kitchen-sink screenshots saved under `context/changes/dashboard-ui-tokens/screenshots/`
+- [x] 4.5 Each of the 7 states is shown or marked N/A with a reason; Tab shows a visible ring on every control; every control has an accessible name
+- [x] 4.6 Loading → proposals transition has no visible layout jump
 
 ### Phase 5: Guardrail
 

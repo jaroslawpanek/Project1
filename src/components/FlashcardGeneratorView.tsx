@@ -1,3 +1,4 @@
+import { Loader2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -20,6 +21,9 @@ export interface FlashcardGeneratorViewProps {
   onSave: () => void;
 }
 
+const linkClass =
+  "rounded-sm underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+
 export function FlashcardGeneratorView({
   text,
   proposals,
@@ -31,9 +35,11 @@ export function FlashcardGeneratorView({
   onUpdateProposal,
   onSave,
 }: FlashcardGeneratorViewProps) {
-  const busy = status === "generating" || status === "saving";
+  const generating = status === "generating";
+  const busy = generating || status === "saving";
   const tooLong = text.length > MAX_SOURCE_TEXT_LENGTH;
   const selectedCount = proposals.filter((p) => p.selected).length;
+  const showPlaceholder = proposals.length === 0 && status !== "saved" && status !== "saving";
 
   return (
     <div className="space-y-6 text-left">
@@ -50,15 +56,33 @@ export function FlashcardGeneratorView({
           rows={8}
           disabled={busy}
           aria-invalid={tooLong}
+          aria-describedby="source-text-status"
           placeholder="Wklej notatki, fragment podręcznika lub artykułu…"
           className="field-sizing-fixed resize-y p-3"
         />
         <div className="flex items-center justify-between gap-4">
-          <span className={cn("text-xs", tooLong ? "text-destructive" : "text-muted-foreground")}>
-            {text.length} / {MAX_SOURCE_TEXT_LENGTH}
-          </span>
-          <Button onClick={onGenerate} disabled={busy || tooLong || text.trim().length === 0}>
-            {status === "generating" ? "Generuję… (może potrwać do minuty)" : "Generuj fiszki"}
+          {/* One fixed-height slot: the counter, the too-long message and the loading cue replace each other without moving the layout. */}
+          <p
+            id="source-text-status"
+            aria-live="polite"
+            className={cn(
+              "flex min-h-5 min-w-0 flex-1 items-center gap-2 text-xs",
+              tooLong ? "text-destructive" : "text-muted-foreground",
+            )}
+          >
+            {generating ? (
+              <>
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                Może potrwać do minuty…
+              </>
+            ) : tooLong ? (
+              `${text.length} / ${MAX_SOURCE_TEXT_LENGTH} — tekst jest za długi, skróć go.`
+            ) : (
+              `${text.length} / ${MAX_SOURCE_TEXT_LENGTH}`
+            )}
+          </p>
+          <Button className="shrink-0" onClick={onGenerate} disabled={busy || tooLong || text.trim().length === 0}>
+            {generating ? "Generuję…" : "Generuj fiszki"}
           </Button>
         </div>
       </div>
@@ -73,15 +97,32 @@ export function FlashcardGeneratorView({
         <Alert role="status" className="border-success/40 text-success">
           <AlertDescription className="text-success block">
             Zapisano fiszek: {savedCount}.{" "}
-            <a href="/dashboard/flashcards" className="underline">
+            <a href="/dashboard/flashcards" className={linkClass}>
               Zobacz Moje fiszki
             </a>
             {" · "}
-            <a href="/dashboard/review" className="underline">
+            <a href="/dashboard/review" className={linkClass}>
               Powtórz teraz
             </a>
           </AlertDescription>
         </Alert>
+      )}
+
+      {showPlaceholder && (
+        <div
+          aria-busy={generating}
+          className="border-border text-muted-foreground min-h-24 space-y-3 rounded-xl border border-dashed p-4 text-sm"
+        >
+          {generating ? (
+            <>
+              <div className="bg-muted h-4 w-2/3 animate-pulse rounded" />
+              <div className="bg-muted h-4 w-1/2 animate-pulse rounded" />
+              <div className="bg-muted h-4 w-3/4 animate-pulse rounded" />
+            </>
+          ) : (
+            <p>Tu pojawią się propozycje fiszek. Wklej tekst i wybierz „Generuj fiszki”.</p>
+          )}
+        </div>
       )}
 
       {proposals.length > 0 && (

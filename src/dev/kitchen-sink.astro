@@ -1,0 +1,103 @@
+---
+// Dev-only visual gate for the /dashboard view (context/changes/dashboard-ui-tokens). Not linked from the app.
+// It lives outside src/pages and astro.config.mjs injects the route /dev/kitchen-sink only for `astro dev`,
+// so it is absent from production builds. It is outside /dashboard, so the auth middleware does not apply,
+// and it renders fixed sample data only.
+import Layout from "@/layouts/Layout.astro";
+import DashboardPanel from "@/components/DashboardPanel.astro";
+import { FlashcardGeneratorView, type FlashcardGeneratorViewProps } from "@/components/FlashcardGeneratorView";
+import { MAX_SOURCE_TEXT_LENGTH } from "@/types";
+
+const noop = () => undefined;
+const handlers = { onTextChange: noop, onGenerate: noop, onUpdateProposal: noop, onSave: noop };
+
+const sampleText = "Fotosynteza to proces, w którym rośliny zamieniają światło, wodę i CO₂ w glukozę i tlen.";
+const proposals = [
+  {
+    id: 0,
+    selected: true,
+    front: "Czym jest fotosynteza?",
+    back: "Procesem produkcji glukozy ze światła, wody i CO₂.",
+  },
+  { id: 1, selected: false, front: "Gdzie zachodzi fotosynteza?", back: "W chloroplastach." },
+];
+
+interface Scenario {
+  id: string;
+  title: string;
+  note: string;
+  props: Omit<FlashcardGeneratorViewProps, keyof typeof handlers>;
+}
+
+const scenarios: Scenario[] = [
+  {
+    id: "default",
+    title: "1. default",
+    note: "Tekst i propozycje; druga propozycja odznaczona.",
+    props: { text: sampleText, proposals, status: "idle", error: null, savedCount: 0 },
+  },
+  {
+    id: "disabled",
+    title: "4. disabled",
+    note: "Zapis w toku: pola, checkboxy i przyciski są wyłączone, ale czytelne.",
+    props: { text: sampleText, proposals, status: "saving", error: null, savedCount: 0 },
+  },
+  {
+    id: "error",
+    title: "5. error",
+    note: "Tekst za długi (komunikat obok pola, nie tylko kolor) oraz błąd serwera w alercie.",
+    props: {
+      text: "a".repeat(MAX_SOURCE_TEXT_LENGTH + 20),
+      proposals: [],
+      status: "idle",
+      error: "Nie udało się wygenerować fiszek. Spróbuj ponownie.",
+      savedCount: 0,
+    },
+  },
+  {
+    id: "empty",
+    title: "6. empty",
+    note: "Przed pierwszą generacją: opis zamiast pustej ramki.",
+    props: { text: "", proposals: [], status: "idle", error: null, savedCount: 0 },
+  },
+  {
+    id: "loading",
+    title: "7. loading",
+    note: "Generowanie: wskaźnik w stałym slocie, szkielet w miejscu propozycji, pola wyłączone.",
+    props: { text: sampleText, proposals: [], status: "generating", error: null, savedCount: 0 },
+  },
+  {
+    id: "saved",
+    title: "dodatkowo: saved",
+    note: "Alert sukcesu z linkami.",
+    props: { text: "", proposals: [], status: "saved", error: null, savedCount: 2 },
+  },
+];
+---
+
+<Layout title="Kitchen sink">
+  <DashboardPanel title="Kitchen sink" email="stany widoku /dashboard">
+    <section aria-labelledby="manual-states" class="border-border space-y-2 rounded-xl border p-4 text-sm">
+      <h2 id="manual-states" class="text-lg font-semibold">
+        2. hover i 3. focus-visible (sprawdzane ręcznie)
+      </h2>
+      <p class="text-muted-foreground">
+        Nie da się ich wymusić propsami. Hover: najedź na „Moje fiszki”, „Wyloguj” i „Generuj fiszki” — tło zmienia się
+        o token <code>accent</code> / <code>primary/90</code>. Focus-visible: naciskaj Tab od początku strony — każda
+        kontrolka (linki nawigacji, „Wyloguj”, pola, checkboxy, przyciski) ma mieć widoczny pierścień <code>ring</code>.
+      </p>
+    </section>
+
+    {scenarios.map((s) => (
+      <section id={s.id} aria-labelledby={`${s.id}-title`} class="border-border space-y-4 rounded-xl border p-4">
+        <header>
+          <h2 id={`${s.id}-title`} class="text-lg font-semibold">
+            {s.title}
+          </h2>
+          <p class="text-muted-foreground text-sm">{s.note}</p>
+        </header>
+        <FlashcardGeneratorView {...s.props} {...handlers} />
+      </section>
+    ))}
+  </DashboardPanel>
+</Layout>
