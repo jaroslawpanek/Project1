@@ -1,7 +1,7 @@
 ---
 change_id: testing-isolation-and-authorization
 title: Testing isolation and authorization
-status: implementing
+status: implemented
 created: 2026-11-30
 updated: 2026-11-30
 archived_at: null

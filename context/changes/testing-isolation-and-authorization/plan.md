@@ -337,11 +337,11 @@ No data or schema migration. Removing `scripts/test-rls.mjs` removes the only re
 
 #### Automated
 
-- [x] 4.1 Workflow YAML is valid and the suite step is present: `grep -n "test:integration" .github/workflows/ci.yml`
-- [x] 4.2 Local full pipeline passes: lint, astro check, test:scheduler, smoke, test:integration
-- [ ] 4.3 CI `smoke` job is green on the PR branch
+- [x] 4.1 Workflow YAML is valid and the suite step is present: `grep -n "test:integration" .github/workflows/ci.yml` — baf8691
+- [x] 4.2 Local full pipeline passes: lint, astro check, test:scheduler, smoke, test:integration — baf8691
+- [x] 4.3 CI `smoke` job is green on the PR branch
 
 #### Manual
 
-- [x] 4.4 `test-plan.md` §6.2/§6.4 read as a self-sufficient recipe for a new contributor
-- [ ] 4.5 CI run log shows the integration suite executing against local Supabase, not skipped
+- [x] 4.4 `test-plan.md` §6.2/§6.4 read as a self-sufficient recipe for a new contributor — baf8691
+- [x] 4.5 CI run log shows the integration suite executing against local Supabase, not skipped
