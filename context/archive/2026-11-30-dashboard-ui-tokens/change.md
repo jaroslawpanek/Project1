@@ -1,10 +1,10 @@
 ---
 change_id: dashboard-ui-tokens
 title: Dashboard UI on design tokens and shared components
-status: impl_reviewed
+status: archived
 created: 2026-11-30
 updated: 2026-11-30
-archived_at: null
+archived_at: 2026-11-30T17:04:54Z
 ---
 
 ## Notes
