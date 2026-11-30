@@ -323,25 +323,25 @@ No data or schema migration. Removing `scripts/test-rls.mjs` removes the only re
 
 #### Automated
 
-- [x] 3.1 Full suite passes: `npm run test:integration`
-- [x] 3.2 Existing smoke still passes: `npm run smoke`
-- [x] 3.3 Linting and typecheck pass: `npm run lint` and `npx astro check`
+- [x] 3.1 Full suite passes: `npm run test:integration` — 9df6192
+- [x] 3.2 Existing smoke still passes: `npm run smoke` — 9df6192
+- [x] 3.3 Linting and typecheck pass: `npm run lint` and `npx astro check` — 9df6192
 
 #### Manual
 
-- [x] 3.4 Mutation check 1: removing `"/dashboard"` from `PROTECTED_ROUTES` turns route-protection tests red; restored afterwards
-- [x] 3.5 Mutation check 2: removing a handler's 401 guard turns the matching test red; restored afterwards
-- [x] 3.6 Any URL-variant finding was reported to the user rather than silently encoded
+- [x] 3.4 Mutation check 1: removing `"/dashboard"` from `PROTECTED_ROUTES` turns route-protection tests red; restored afterwards — 9df6192
+- [x] 3.5 Mutation check 2: removing a handler's 401 guard turns the matching test red; restored afterwards — 9df6192
+- [x] 3.6 Any URL-variant finding was reported to the user rather than silently encoded — 9df6192
 
 ### Phase 4: CI wiring and cookbook
 
 #### Automated
 
-- [ ] 4.1 Workflow YAML is valid and the suite step is present: `grep -n "test:integration" .github/workflows/ci.yml`
-- [ ] 4.2 Local full pipeline passes: lint, astro check, test:scheduler, smoke, test:integration
+- [x] 4.1 Workflow YAML is valid and the suite step is present: `grep -n "test:integration" .github/workflows/ci.yml`
+- [x] 4.2 Local full pipeline passes: lint, astro check, test:scheduler, smoke, test:integration
 - [ ] 4.3 CI `smoke` job is green on the PR branch
 
 #### Manual
 
-- [ ] 4.4 `test-plan.md` §6.2/§6.4 read as a self-sufficient recipe for a new contributor
+- [x] 4.4 `test-plan.md` §6.2/§6.4 read as a self-sufficient recipe for a new contributor
 - [ ] 4.5 CI run log shows the integration suite executing against local Supabase, not skipped
