@@ -306,31 +306,31 @@ No data or schema changes. Rollback is a git revert of the change commits; `.dar
 
 #### Automated
 
-- [x] 2.1 Only the intended CSS changed: `git diff --stat` lists `global.css` and the new record file in this phase
-- [x] 2.2 `:root` untouched: `git diff -U0 src/styles/global.css` shows no hunk before the `.dark` block except the optional `@theme inline` additions
-- [x] 2.3 Build passes: `npm run build`
-- [x] 2.4 Linting passes: `npm run lint`
+- [x] 2.1 Only the intended CSS changed: `git diff --stat` lists `global.css` and the new record file in this phase — 2ea6762
+- [x] 2.2 `:root` untouched: `git diff -U0 src/styles/global.css` shows no hunk before the `.dark` block except the optional `@theme inline` additions — 2ea6762
+- [x] 2.3 Build passes: `npm run build` — 2ea6762
+- [x] 2.4 Linting passes: `npm run lint` — 2ea6762
 
 #### Manual
 
-- [x] 2.5 Landing, sign-in and `/dashboard/flashcards` look unchanged (screenshots before/after)
-- [x] 2.6 Contrast values recorded in `token-values.md` meet the target
+- [x] 2.5 Landing, sign-in and `/dashboard/flashcards` look unchanged (screenshots before/after) — 2ea6762
+- [x] 2.6 Contrast values recorded in `token-values.md` meet the target — 2ea6762
 
 ### Phase 3: Dashboard view on tokens and components
 
 #### Automated
 
-- [ ] 3.1 Hardcoded-value scan on the 4 view files returns 0 matches
-- [ ] 3.2 Type check passes: `npx astro check`
-- [ ] 3.3 Linting passes: `npm run lint`
-- [ ] 3.4 Build passes: `npm run build`
-- [ ] 3.5 Hook API unchanged: `git diff --stat -- src/components/hooks/useFlashcardGenerator.ts` is empty
+- [x] 3.1 Hardcoded-value scan on the 4 view files returns 0 matches
+- [x] 3.2 Type check passes: `npx astro check`
+- [x] 3.3 Linting passes: `npm run lint`
+- [x] 3.4 Build passes: `npm run build`
+- [x] 3.5 Hook API unchanged: `git diff --stat -- src/components/hooks/useFlashcardGenerator.ts` is empty
 
 #### Manual
 
-- [ ] 3.6 In `npm run dev`, generating, editing and saving flashcards on `/dashboard` works as before
-- [ ] 3.7 Navigation links and „Wyloguj” work; signed-out visit to `/dashboard` still redirects to `/auth/signin`
-- [ ] 3.8 Screenshots desktop + 390 px show the dark glass look close to the original
+- [x] 3.6 In `npm run dev`, generating, editing and saving flashcards on `/dashboard` works as before
+- [x] 3.7 Navigation links and „Wyloguj” work; signed-out visit to `/dashboard` still redirects to `/auth/signin`
+- [x] 3.8 Screenshots desktop + 390 px show the dark glass look close to the original
 
 ### Phase 4: States and visual gate
 

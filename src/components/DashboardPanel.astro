@@ -1,0 +1,37 @@
+---
+import { buttonVariants } from "@/components/ui/button";
+
+interface Props {
+  title: string;
+  email?: string;
+}
+
+const { title, email } = Astro.props;
+---
+
+<!-- `dark` scopes the cosmic glass tokens of src/styles/global.css (.dark) to this view only. -->
+<div class="dark bg-cosmic text-foreground min-h-screen p-4">
+  <div class="bg-card text-card-foreground border-border mx-auto max-w-3xl space-y-6 rounded-2xl border p-8 backdrop-blur-xl">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <h1 class="text-foreground text-3xl font-bold">{title}</h1>
+        {email && <p class="text-muted-foreground mt-1 text-sm">{email}</p>}
+      </div>
+      <nav aria-label="Nawigacja" class="flex flex-wrap items-center gap-2">
+        <a href="/dashboard/flashcards" class:list={buttonVariants({ variant: "ghost", size: "sm" })}>
+          Moje fiszki
+        </a>
+        <a href="/dashboard/review" class:list={buttonVariants({ variant: "ghost", size: "sm" })}>
+          Powtórki
+        </a>
+        <form method="POST" action="/api/auth/signout">
+          <button type="submit" class:list={buttonVariants({ variant: "outline", size: "sm" })}>
+            Wyloguj
+          </button>
+        </form>
+      </nav>
+    </div>
+
+    <slot />
+  </div>
+</div>
