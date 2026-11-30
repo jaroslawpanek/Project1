@@ -57,6 +57,7 @@ npm run dev
 - `npm run format` - Run Prettier
 - `npm run smoke` - Smoke test the auth flow against a running server (`BASE_URL`, defaults to `http://localhost:4321`; write mode against a non-local host needs `SMOKE_ALLOW_WRITE=1`)
 - `npm run test:scheduler` - Unit-test the SM-2 review scheduling rule (`src/lib/services/review-scheduler.ts`); no server or database needed
+- `npm run test:integration` - Run the Vitest integration suite (`tests/integration/`) against a running local stack; see [Integration tests](#integration-tests)
 
 ## Project Structure
 
@@ -113,7 +114,7 @@ npx supabase stop
 
 The local Studio UI is available at `http://localhost:54323`.
 
-No database tables or migrations are required — this project uses Supabase Auth's built-in `auth.users` table only.
+Besides Supabase Auth's `auth.users`, the app uses the `public.flashcards` table; its schema and row-level security policies live in `supabase/migrations/` and are applied automatically by `npx supabase start` (or `npx supabase db reset`).
 
 ### Using a cloud Supabase project instead
 
@@ -181,12 +182,30 @@ It needs a reachable Supabase instance (local or cloud) with email confirmation 
 
 > **Note:** this script exists primarily to guard the development of the starter itself — it is a fast sanity check that dependency upgrades did not break the build, the Cloudflare adapter or the Supabase auth flow. It is **not** a substitute for a real test suite. Once you build your own product on top of this starter, add proper tests (unit, integration, end-to-end) suited to your application.
 
+## Integration tests
+
+`tests/integration/` holds a [Vitest](https://vitest.dev/) suite that checks, over HTTP and the Supabase Data API, that one account cannot read or change another account's flashcards and that anonymous clients reach no protected page or endpoint. It replaces the former `scripts/test-rls.mjs`, which no longer exists.
+
+Prerequisites:
+
+1. Local Supabase running (`npx supabase start`) with email confirmation off (the default in `supabase/config.toml`).
+2. The app server running against that Supabase (`npm run dev`, or `npm run build && npm run preview`).
+3. `SUPABASE_URL` and `SUPABASE_KEY` for the local stack, read from the shell environment first and from `.dev.vars` second.
+
+```bash
+BASE_URL=http://localhost:4321 npm run test:integration
+```
+
+`BASE_URL` defaults to `http://localhost:4321` and must be an absolute URL. The suite creates throwaway accounts and cards, so it has a local-only guard: it refuses to run unless both `SUPABASE_URL` and `BASE_URL` point at `localhost`, `127.0.0.1` or `[::1]`. If Supabase or the server is unreachable, it fails fast with a message naming the missing piece.
+
+> **Note:** the app server reads `.dev.vars` in preference to the process environment, and your `.dev.vars` may point at a hosted project. To run the suite against the local stack, point `.dev.vars` at local Supabase, or keep a separate `.dev.vars.local` with local values and start the server with `CLOUDFLARE_ENV=local`, then export `SUPABASE_URL` and `SUPABASE_KEY` (local values) in the shell that runs the tests so they do not fall back to a hosted `.dev.vars`.
+
 ## CI
 
 GitHub Actions runs two jobs on every push and PR to `master`:
 
 - **ci** — lint, `astro check` and build. Configure `SUPABASE_URL` and `SUPABASE_KEY` as repository secrets for the build step.
-- **smoke** — starts a local Supabase via the Supabase CLI, builds, serves the production preview on the Cloudflare runtime and runs `npm run smoke` against it. No secrets required.
+- **smoke** — starts a local Supabase via the Supabase CLI, builds, serves the production preview on the Cloudflare runtime and runs `npm run smoke` and `npm run test:integration` against it. No secrets required.
 
 ## License
 
