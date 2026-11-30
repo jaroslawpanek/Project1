@@ -1,6 +1,6 @@
 # Token values — dashboard-ui-tokens
 
-Source: `src/styles/global.css`, block `.dark` (scope: `class="dark"` on the `/dashboard` wrapper, Phase 3). `:root`, `@utility bg-cosmic` and every other token are unchanged. The only addition outside `.dark` is `--color-success: var(--success)` in `@theme inline`.
+Source: `src/styles/global.css`, block `.dark` (scope: `class="dark"` on the `/dashboard` wrapper, Phase 3). `:root`, `@utility bg-cosmic` and every other token are unchanged. The only additions outside `.dark` are `--color-success: var(--success)` in `@theme inline` and, after impl-review F2, `--success: oklch(0.82 0.15 150)` in `:root` (a new variable, so the success colour also resolves outside a `.dark` ancestor).
 
 Look being reproduced (before, as literals in the view): backdrop `bg-cosmic` (`#0a0e1a → #0f1529 → #0a0e1a`), glass panel `bg-white/10 border-white/10 text-white`, secondary text `text-blue-100/60…80`, field `bg-white/10 border-white/20`, error `red-*`, success `green-*`.
 
@@ -39,7 +39,9 @@ Method: OKLCH → sRGB, panel = white 10% alpha blended in sRGB over each stop o
 | `success` on panel | 9.13:1 | 8.35:1 | ≥ 4.5:1 |
 | `ring` on backdrop | 10.25:1 | 9.64:1 | ≥ 3:1 (non-text) |
 
-Not measured: text on the `primary` button fill (`primary-foreground` `oklch(0.17 0.03 265)` on `primary` `oklch(0.92 0.03 265)` — lightness gap 0.75, expected well above 4.5:1; check in Phase 3 screenshots).
+Measured later (impl-review, 2026-11-30, same method): `primary-foreground` on `primary` (`oklch(0.17 0.03 265)` on `oklch(0.92 0.03 265)`) is 15.10:1.
+
+Disabled controls (`disabled:opacity-50`, so the text is blended 50% over what is behind it): `foreground` on the panel 4.50-4.73:1; `foreground` on the textarea fill (white 7.5% over the panel) 3.94-4.17:1; `muted-foreground` on the panel 3.14-3.27:1 (range over the two `bg-cosmic` stops). Disabled controls are exempt from WCAG text-contrast requirements; the screenshot `desktop-4-disabled.jpg` shows the text readable.
 
 ## State matrix
 

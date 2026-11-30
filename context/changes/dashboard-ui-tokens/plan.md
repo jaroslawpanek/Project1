@@ -160,6 +160,7 @@ Rebuild the view from tokens and shared components, with the panel and navigatio
 - Linting passes: `npm run lint`
 - Build passes: `npm run build`
 - Hook API unchanged: `git diff --stat -- src/components/hooks/useFlashcardGenerator.ts` is empty
+  - Note (2026-11-30, implementation): navigation and „Wyloguj” use `buttonVariants()` from `button.tsx` on plain `<a>` / `<button>` instead of `Button asChild` — in `.astro` files Astro wraps component children in `<astro-slot>`, so `Slot` cannot merge props onto the anchor. Same variants (`ghost`, `outline`), no change to `button.tsx`.
 
 #### Manual Verification:
 
@@ -201,6 +202,7 @@ Show all 7 states side by side and fix whatever the kitchen sink reveals.
 
 - Hardcoded-value scan on the view files still returns 0 matches
 - Kitchen sink is dev-only: `npm run build` output (`dist/`) contains no `kitchen-sink` page (`ls dist` / grep)
+  - Note (2026-11-30, implementation): the page lives in `src/dev/kitchen-sink.astro` (not `src/pages/dev/`) and `astro.config.mjs` injects the route `/dev/kitchen-sink` only when `command === "dev"`. The planned runtime 404 guard still left a server chunk and the URL in `dist/` and in `sitemap-0.xml`, so it did not satisfy this criterion. `src/dev/` is also the path referenced in `CLAUDE.md` and `token-values.md`.
 - Type check, lint and build pass: `npx astro check`, `npm run lint`, `npm run build`
 
 #### Manual Verification:
@@ -244,7 +246,7 @@ Make the contract survive the next agent session.
 - `npm run check:ui` exits 0
 - Negative test: temporarily adding `bg-blue-500` to `FlashcardGeneratorView.tsx` makes `npm run check:ui` exit 1 (then revert)
 - Final gates pass: `npm run lint`, `npx astro check`, `npm run build`, `npm run smoke`
-  - Note (2026-11-30, implementation): lint, astro check and build pass; smoke fails at `signup creates account` (`email rate limit exceeded` from the hosted Supabase; earlier `Email address … is invalid` for `@example.com`), the other 12 failures follow from it. Environmental and independent of this change; row 5.3 stays unchecked until smoke is run where signup works (same as 1.5).
+  - Note (2026-11-30, implementation): lint, astro check and build pass; smoke fails at `signup creates account` (`email rate limit exceeded` from the hosted Supabase; earlier `Email address … is invalid` for `@example.com`), the other 12 failures follow from it. Environmental and independent of this change; row 5.3 stays unchecked until smoke is run where signup works (same as 1.5). Pre-merge action: run `npm run smoke` against a Supabase target that accepts signup, then tick 1.5 and 5.3 (impl-review F3).
 
 #### Manual Verification:
 

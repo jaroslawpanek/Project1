@@ -64,7 +64,7 @@ export function FlashcardGeneratorView({
           {/* One fixed-height slot: the counter, the too-long message and the loading cue replace each other without moving the layout. */}
           <p
             id="source-text-status"
-            aria-live="polite"
+            aria-live={generating || tooLong ? "polite" : "off"}
             className={cn(
               "flex min-h-5 min-w-0 flex-1 items-center gap-2 text-xs",
               tooLong ? "text-destructive" : "text-muted-foreground",
