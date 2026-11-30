@@ -244,6 +244,7 @@ Make the contract survive the next agent session.
 - `npm run check:ui` exits 0
 - Negative test: temporarily adding `bg-blue-500` to `FlashcardGeneratorView.tsx` makes `npm run check:ui` exit 1 (then revert)
 - Final gates pass: `npm run lint`, `npx astro check`, `npm run build`, `npm run smoke`
+  - Note (2026-11-30, implementation): lint, astro check and build pass; smoke fails at `signup creates account` (`email rate limit exceeded` from the hosted Supabase; earlier `Email address … is invalid` for `@example.com`), the other 12 failures follow from it. Environmental and independent of this change; row 5.3 stays unchecked until smoke is run where signup works (same as 1.5).
 
 #### Manual Verification:
 
@@ -336,25 +337,25 @@ No data or schema changes. Rollback is a git revert of the change commits; `.dar
 
 #### Automated
 
-- [x] 4.1 Hardcoded-value scan on the view files still returns 0 matches
-- [x] 4.2 Kitchen sink is dev-only: build output contains no `kitchen-sink` page
-- [x] 4.3 Type check, lint and build pass: `npx astro check`, `npm run lint`, `npm run build`
+- [x] 4.1 Hardcoded-value scan on the view files still returns 0 matches — 2c78543
+- [x] 4.2 Kitchen sink is dev-only: build output contains no `kitchen-sink` page — 2c78543
+- [x] 4.3 Type check, lint and build pass: `npx astro check`, `npm run lint`, `npm run build` — 2c78543
 
 #### Manual
 
-- [x] 4.4 Desktop and 390 px kitchen-sink screenshots saved under `context/changes/dashboard-ui-tokens/screenshots/`
-- [x] 4.5 Each of the 7 states is shown or marked N/A with a reason; Tab shows a visible ring on every control; every control has an accessible name
-- [x] 4.6 Loading → proposals transition has no visible layout jump
+- [x] 4.4 Desktop and 390 px kitchen-sink screenshots saved under `context/changes/dashboard-ui-tokens/screenshots/` — 2c78543
+- [x] 4.5 Each of the 7 states is shown or marked N/A with a reason; Tab shows a visible ring on every control; every control has an accessible name — 2c78543
+- [x] 4.6 Loading → proposals transition has no visible layout jump — 2c78543
 
 ### Phase 5: Guardrail
 
 #### Automated
 
-- [ ] 5.1 `npm run check:ui` exits 0
-- [ ] 5.2 Negative test: adding `bg-blue-500` to `FlashcardGeneratorView.tsx` makes `npm run check:ui` exit 1 (then revert)
+- [x] 5.1 `npm run check:ui` exits 0
+- [x] 5.2 Negative test: adding `bg-blue-500` to `FlashcardGeneratorView.tsx` makes `npm run check:ui` exit 1 (then revert)
 - [ ] 5.3 Final gates pass: `npm run lint`, `npx astro check`, `npm run build`, `npm run smoke`
 
 #### Manual
 
-- [ ] 5.4 `CLAUDE.md` UI block reads correctly and sits outside the CLI-managed block
-- [ ] 5.5 Charges C1–C5 each map to a finished phase; C6 stays deferred
+- [x] 5.4 `CLAUDE.md` UI block reads correctly and sits outside the CLI-managed block
+- [x] 5.5 Charges C1–C5 each map to a finished phase; C6 stays deferred

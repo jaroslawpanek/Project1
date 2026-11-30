@@ -11,6 +11,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "smoke": "node scripts/smoke.mjs",
+    "check:ui": "node scripts/check-ui-literals.mjs",
     "test:scheduler": "node scripts/test-scheduler.mjs"
   },
   "dependencies": {
