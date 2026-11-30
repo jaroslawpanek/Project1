@@ -351,11 +351,11 @@ No data or schema changes. Rollback is a git revert of the change commits; `.dar
 
 #### Automated
 
-- [x] 5.1 `npm run check:ui` exits 0
-- [x] 5.2 Negative test: adding `bg-blue-500` to `FlashcardGeneratorView.tsx` makes `npm run check:ui` exit 1 (then revert)
+- [x] 5.1 `npm run check:ui` exits 0 — f57714d
+- [x] 5.2 Negative test: adding `bg-blue-500` to `FlashcardGeneratorView.tsx` makes `npm run check:ui` exit 1 (then revert) — f57714d
 - [ ] 5.3 Final gates pass: `npm run lint`, `npx astro check`, `npm run build`, `npm run smoke`
 
 #### Manual
 
-- [x] 5.4 `CLAUDE.md` UI block reads correctly and sits outside the CLI-managed block
-- [x] 5.5 Charges C1–C5 each map to a finished phase; C6 stays deferred
+- [x] 5.4 `CLAUDE.md` UI block reads correctly and sits outside the CLI-managed block — f57714d
+- [x] 5.5 Charges C1–C5 each map to a finished phase; C6 stays deferred — f57714d
