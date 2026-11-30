@@ -310,28 +310,28 @@ No data or schema migration. Removing `scripts/test-rls.mjs` removes the only re
 
 #### Automated
 
-- [x] 2.1 RLS suite passes: `npm run test:integration`
-- [x] 2.2 Script is gone and nothing in `package.json`/`README.md`/`.github/` references it
-- [x] 2.3 Linting and typecheck pass: `npm run lint` and `npx astro check`
+- [x] 2.1 RLS suite passes: `npm run test:integration` — 3b71ac7
+- [x] 2.2 Script is gone and nothing in `package.json`/`README.md`/`.github/` references it — 3b71ac7
+- [x] 2.3 Linting and typecheck pass: `npm run lint` and `npx astro check` — 3b71ac7
 
 #### Manual
 
-- [x] 2.4 Mutation check: weakening one RLS policy locally turns the cross-account tests red; policy restored afterwards
-- [x] 2.5 Every original `test-rls.mjs` check has a named counterpart (mapping reviewed)
+- [x] 2.4 Mutation check: weakening one RLS policy locally turns the cross-account tests red; policy restored afterwards — 3b71ac7
+- [x] 2.5 Every original `test-rls.mjs` check has a named counterpart (mapping reviewed) — 3b71ac7
 
 ### Phase 3: API authorization (risks #4 and #7)
 
 #### Automated
 
-- [ ] 3.1 Full suite passes: `npm run test:integration`
-- [ ] 3.2 Existing smoke still passes: `npm run smoke`
-- [ ] 3.3 Linting and typecheck pass: `npm run lint` and `npx astro check`
+- [x] 3.1 Full suite passes: `npm run test:integration`
+- [x] 3.2 Existing smoke still passes: `npm run smoke`
+- [x] 3.3 Linting and typecheck pass: `npm run lint` and `npx astro check`
 
 #### Manual
 
-- [ ] 3.4 Mutation check 1: removing `"/dashboard"` from `PROTECTED_ROUTES` turns route-protection tests red; restored afterwards
-- [ ] 3.5 Mutation check 2: removing a handler's 401 guard turns the matching test red; restored afterwards
-- [ ] 3.6 Any URL-variant finding was reported to the user rather than silently encoded
+- [x] 3.4 Mutation check 1: removing `"/dashboard"` from `PROTECTED_ROUTES` turns route-protection tests red; restored afterwards
+- [x] 3.5 Mutation check 2: removing a handler's 401 guard turns the matching test red; restored afterwards
+- [x] 3.6 Any URL-variant finding was reported to the user rather than silently encoded
 
 ### Phase 4: CI wiring and cookbook
 
