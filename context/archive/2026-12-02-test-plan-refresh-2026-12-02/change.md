@@ -1,10 +1,10 @@
 ---
 change_id: test-plan-refresh-2026-12-02
 title: Refresh test plan rollout order and hot-spot evidence
-status: implemented
+status: archived
 created: 2026-12-02
 updated: 2026-12-02
-archived_at: null
+archived_at: 2026-12-02T16:05:31Z
 ---
 
 ## Notes
