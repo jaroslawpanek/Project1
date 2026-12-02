@@ -68,9 +68,10 @@ orchestrator updates Status as artifacts appear on disk.
 | # | Phase name | Goal (one line) | Risks covered | Test types | Status | Change folder |
 |---|------------|-----------------|---------------|------------|--------|---------------|
 | 1 | Runner + izolacja i autoryzacja | Zainicjować runner i udowodnić, że konto B nie dotyka danych konta A, a brak sesji nie daje dostępu | #1, #4, #7 | integration (lokalny Supabase, dwa konta) | complete | context/changes/testing-isolation-and-authorization/ |
-| 2 | Reguła planowania powtórek | Udowodnić poprawny termin po każdej ocenie z niezależnej wyroczni, także na granicach | #3 | unit / property | not started | — |
-| 3 | Granice generowania | Udowodnić, że po błędzie modelu tekst nie ginie, a za długie wejście jest odrzucane po stronie serwera | #5, #6 | integration (podstawiony dostawca modelu) | not started | — |
-| 4 | Bramki jakości | Wymusić w CI parytet uprawnień migracji względem hostowanego projektu i podłączyć testy z faz 1–3 | #2, cross-cutting | gates | not started | — |
+| 2 | Bramka parytetu migracji | Wymusić w CI, że każda tabela tworzona w `supabase/migrations/` ma `GRANT` dla ról aplikacji (grant w tej lub późniejszej migracji dozwolony) | #2 | gate (statyczna kontrola migracji, bez sekretów) | not started | — |
+| 3 | Reguła planowania powtórek | Udowodnić poprawny termin po każdej ocenie z niezależnej wyroczni, także na granicach | #3 | unit / property | not started | — |
+| 4 | Granice generowania | Udowodnić, że po błędzie modelu tekst nie ginie, a za długie wejście jest odrzucane po stronie serwera | #5, #6 | integration (podstawiony dostawca modelu) | not started | — |
+| 5 | Wpięcie testów w CI | Podłączyć testy z faz 3–4 do CI (faza 1 i skrypt scheduler są już wpięte) | cross-cutting | gates | not started | — |
 
 AI-native layer is not included: deterministic tests cover every top risk, and LLM-based card-quality review has no cost × signal justification yet.
 
@@ -80,8 +81,8 @@ Test base profile: **Vitest (integration) + własne skrypty Node** — runner Vi
 
 | Layer | Tool | Version | Notes |
 |-------|------|---------|-------|
-| unit + integration | Vitest (środowisko node, testy HTTP + Data API), `npm run test:integration` | 5.1.2 (checked: 2026-11-30) | działa na Node 26 / Vite 8 / TS 6; zestaw w `tests/integration/`, wymaga lokalnego Supabase i działającego serwera; testy jednostkowe czystej logiki (Phase 2) dołączą do tego runnera lub zostaną w `test:scheduler` |
-| API mocking | none yet — see Phase 3 | — | mockować tylko granicę zewnętrzną (dostawca LLM) |
+| unit + integration | Vitest (środowisko node, testy HTTP + Data API), `npm run test:integration` | 5.1.2 (checked: 2026-11-30) | działa na Node 26 / Vite 8 / TS 6; zestaw w `tests/integration/`, wymaga lokalnego Supabase i działającego serwera; testy jednostkowe czystej logiki (Phase 3) dołączą do tego runnera lub zostaną w `test:scheduler` |
+| API mocking | none yet — see Phase 4 | — | mockować tylko granicę zewnętrzną (dostawca LLM) |
 | e2e | none yet | — | awansować tylko, gdy żadna tańsza warstwa nie pokrywa ryzyka |
 | smoke | custom Node script, run in CI against local Supabase | — | istnieje; zostaje jako bramka środowiskowa |
 | RLS check | Vitest (`tests/integration/rls-isolation.test.ts`), `npm run test:integration` | Vitest 5.1.2 | przeniesiony ze skryptu `test-rls` do zestawu Vitest (Phase 1) |
@@ -90,17 +91,17 @@ Test base profile: **Vitest (integration) + własne skrypty Node** — runner Vi
 - Docs: Context7 — dostępny, niewykorzystany na etapie strategii; użyć w Phase 1 dla runnera; checked: 2026-11-30
 - Search: Exa — dostępna, niewykorzystana; checked: 2026-11-30
 - Runtime/browser: Playwright MCP — not available in current session; `claude-in-chrome` dostępne, not used; checked: 2026-11-30
-- Provider/platform: Supabase (CLI) i Cloudflare (wymaga uwierzytelnienia) — istotne dla bramki parytetu uprawnień (Phase 4); not used; checked: 2026-11-30
+- Provider/platform: Supabase (CLI) i Cloudflare (wymaga uwierzytelnienia) — istotne dla bramki parytetu uprawnień (Phase 2); not used; checked: 2026-11-30
 
 ## 5. Quality Gates
 
 | Gate | Where | Required? | Catches |
 |------|-------|-----------|---------|
 | lint + typecheck | local + CI | required (wired) | syntactic / type drift |
-| scheduler script | CI | required (wired) | podstawowe regresje terminów; zakres do oceny w §3 Phase 2 |
+| scheduler script | CI | required (wired) | podstawowe regresje terminów; zakres do oceny w §3 Phase 3 |
 | smoke against local Supabase | CI | required (wired) | zepsuty build i podstawowe ścieżki |
-| unit + integration | local + CI (job `smoke`, po `npm run smoke`) | required (wired, §3 Phase 1) | isolation and authorization regressions (ryzyka #1, #4, #7); logika planowania zostaje w `test:scheduler` do §3 Phase 2 |
-| migration privilege parity | CI before deploy | required after §3 Phase 4 | `permission denied` na hostowanym Supabase |
+| unit + integration | local + CI (job `smoke`, po `npm run smoke`) | required (wired, §3 Phase 1) | isolation and authorization regressions (ryzyka #1, #4, #7); logika planowania zostaje w `test:scheduler` do §3 Phase 3 |
+| migration privilege parity | CI before deploy | required after §3 Phase 2 | `permission denied` na hostowanym Supabase; kontrola statyczna nie widzi dryfu uprawnień wprowadzonego poza migracjami — zapytanie katalogowe (`supabase db query --linked`) zostaje ręcznym krokiem przed wdrożeniem, zatwierdzanym przez człowieka |
 | e2e on critical flows | CI on PR | optional | tylko gdy integration nie pokrywa ryzyka |
 
 ## 6. Cookbook Patterns
@@ -111,7 +112,7 @@ the relevant rollout phase ships; before that, the sub-section reads
 
 ### 6.1 Adding a unit test
 
-- TBD — see §3 Phase 2 (wzorzec: test reguły planowania z niezależną wyrocznią).
+- TBD — see §3 Phase 3 (wzorzec: test reguły planowania z niezależną wyrocznią).
 
 ### 6.2 Adding an integration test
 
@@ -165,7 +166,7 @@ prawdziwym serwerze aplikacji (bez mockowania), z dwoma kontami testowymi.
 nowego endpointu, który przyjmuje identyfikator zasobu. Test technicznie
 opiera się na §6.2 (te same helpery, dwa konta, cleanup, polecenie
 `npm run test:integration`). Błąd modelu i walidacja wejścia: TBD — see §3
-Phase 3.
+Phase 4.
 
 Dla nowego endpointu dodaj w `tests/integration/` (np. w nowym `describe`
 w pliku odniesienia):
@@ -197,7 +198,7 @@ w teście.
 
 ### 6.5 Adding a test for a new migration
 
-- TBD — see §3 Phase 4 (wzorzec: parytet uprawnień migracji).
+- TBD — see §3 Phase 2 (wzorzec: parytet uprawnień migracji).
 
 ### 6.6 Per-rollout-phase notes
 
@@ -209,7 +210,7 @@ w teście.
   Supabase + serwer aplikacji); guard odrzuca hosta innego niż
   `localhost` / `127.0.0.1` / `[::1]` zarówno dla `SUPABASE_URL`, jak i
   `BASE_URL`. Tryb zdalny świadomie nie istnieje. Parytet z hostowanym
-  projektem to zakres §3 Phase 4 (ryzyko #2). W CI zestaw działa w jobie
+  projektem to zakres §3 Phase 2 (ryzyko #2). W CI zestaw działa w jobie
   `smoke` po `npm run smoke`, na tym samym lokalnym Supabase i podglądzie
   produkcyjnym.
 - **Przypięte kontrakty** (zmiana któregokolwiek ma być świadomą decyzją):
@@ -225,7 +226,7 @@ w teście.
     zmienionych wierszy, a INSERT kończy się błędem 42501; na hostowanym
     projekcie oczekiwane jest 42501 dla wszystkich czterech. Testy
     przypinają zachowanie lokalne; rozbieżność to temat ryzyka #2 /
-    §3 Phase 4.
+    §3 Phase 2.
 - **Cookbook**: wypełnione §6.2 i §6.4 (część autoryzacji własności).
 
 ## 7. What We Deliberately Don't Test

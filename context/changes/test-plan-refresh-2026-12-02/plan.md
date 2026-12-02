@@ -212,27 +212,27 @@ Orkiestrator `/10x-test-plan` odczytuje statusy faz z §3; nowa Faza 2 ma status
 
 #### Automated
 
-- [x] 1.1 Liczba w §1 jest poprawna: `grep -c "30 commits" context/foundation/test-plan.md` zwraca ≥ 1, a `grep -c "29 commits" context/foundation/test-plan.md` zwraca 0
-- [x] 1.2 Stare jednostki zniknęły z §2: `grep -nE "src/components/auth/\` \(6|src/components/\` \(17|\(17\)" context/foundation/test-plan.md` nie zwraca nic
-- [x] 1.3 Atrybucja Risk #2: `grep -n "Q1, Q3, Q4" context/foundation/test-plan.md` zwraca wiersz 2 tabeli §2
+- [x] 1.1 Liczba w §1 jest poprawna: `grep -c "30 commits" context/foundation/test-plan.md` zwraca ≥ 1, a `grep -c "29 commits" context/foundation/test-plan.md` zwraca 0 — d6901a2
+- [x] 1.2 Stare jednostki zniknęły z §2: `grep -nE "src/components/auth/\` \(6|src/components/\` \(17|\(17\)" context/foundation/test-plan.md` nie zwraca nic — d6901a2
+- [x] 1.3 Atrybucja Risk #2: `grep -n "Q1, Q3, Q4" context/foundation/test-plan.md` zwraca wiersz 2 tabeli §2 — d6901a2
 
 #### Manual
 
-- [x] 1.4 Przeczytać §2 w całości: Impact/Likelihood i kolejność ryzyk niezmienione, brak innych edycji niż wymienione
+- [x] 1.4 Przeczytać §2 w całości: Impact/Likelihood i kolejność ryzyk niezmienione, brak innych edycji niż wymienione — d6901a2
 
 ### Phase 2: Kolejność rolloutu i bramka parytetu
 
 #### Automated
 
-- [ ] 2.1 Tabela §3 ma 5 wierszy faz: `grep -cE "^\| [1-5] \|" context/foundation/test-plan.md` zwraca 5
-- [ ] 2.2 Nie zostały nieaktualne odwołania do bramki jako Fazy 4: `grep -nE "§3 Phase 4|see Phase 4" context/foundation/test-plan.md` zwraca wyłącznie odwołania do granic generowania (§4 API mocking, §6.4)
-- [ ] 2.3 Bramka wskazuje Fazę 2: `grep -n "§3 Phase 2" context/foundation/test-plan.md` zwraca wiersz bramki w §5, §6.5, §6.6 i §4 Provider/platform
-- [ ] 2.4 Nowa nazwa fazy: `grep -n "Bramka parytetu migracji" context/foundation/test-plan.md` zwraca wiersz §3
+- [x] 2.1 Tabela §3 ma 5 wierszy faz: `grep -cE "^\| [1-5] \|" context/foundation/test-plan.md` zwraca 5
+- [x] 2.2 Nie zostały nieaktualne odwołania do bramki jako Fazy 4: `grep -nE "§3 Phase 4|see Phase 4" context/foundation/test-plan.md` zwraca wyłącznie odwołania do granic generowania (§4 API mocking, §6.4)
+- [x] 2.3 Bramka wskazuje Fazę 2: `grep -n "§3 Phase 2" context/foundation/test-plan.md` zwraca wiersz bramki w §5, §6.5, §6.6 i §4 Provider/platform
+- [x] 2.4 Nowa nazwa fazy: `grep -n "Bramka parytetu migracji" context/foundation/test-plan.md` zwraca wiersz §3
 
 #### Manual
 
-- [ ] 2.5 Przeczytać §3, §4, §5 razem: każde odwołanie do numeru fazy wskazuje właściwą fazę, a dawny zakres „wpięcia w CI” nie dubluje tego, co działa już w jobach `ci` i `smoke`
-- [ ] 2.6 Zastrzeżenie o rezydualnej luce w §5 jest jednoznaczne i nie obiecuje weryfikacji hostowanej
+- [x] 2.5 Przeczytać §3, §4, §5 razem: każde odwołanie do numeru fazy wskazuje właściwą fazę, a dawny zakres „wpięcia w CI” nie dubluje tego, co działa już w jobach `ci` i `smoke`
+- [x] 2.6 Zastrzeżenie o rezydualnej luce w §5 jest jednoznaczne i nie obiecuje weryfikacji hostowanej
 
 ### Phase 3: Rejestr świeżości i spójność
 
