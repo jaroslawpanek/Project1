@@ -238,11 +238,11 @@ Orkiestrator `/10x-test-plan` odczytuje statusy faz z §3; nowa Faza 2 ma status
 
 #### Automated
 
-- [x] 3.1 Data nagłówka: `grep -n "Last updated: 2026-12-02" context/foundation/test-plan.md` zwraca 1 linię
-- [x] 3.2 Rejestr: `grep -n "Strategy (§1–§5) last reviewed: 2026-12-02" context/foundation/test-plan.md` zwraca 1 linię; `grep -n "Stack versions last verified: 2026-11-30" context/foundation/test-plan.md` zwraca 1 linię
-- [x] 3.3 Zmieniony jest wyłącznie `test-plan.md` oraz folder zmiany: `git status --short context/foundation` pokazuje tylko `test-plan.md`
+- [x] 3.1 Data nagłówka: `grep -n "Last updated: 2026-12-02" context/foundation/test-plan.md` zwraca 1 linię — 186240a
+- [x] 3.2 Rejestr: `grep -n "Strategy (§1–§5) last reviewed: 2026-12-02" context/foundation/test-plan.md` zwraca 1 linię; `grep -n "Stack versions last verified: 2026-11-30" context/foundation/test-plan.md` zwraca 1 linię — 186240a
+- [x] 3.3 Zmieniony jest wyłącznie `test-plan.md` oraz folder zmiany: `git status --short context/foundation` pokazuje tylko `test-plan.md` — 186240a
 
 #### Manual
 
-- [x] 3.4 Pełne przeczytanie `test-plan.md`: brak sprzeczności między §2, §3, §5 i §6.6; §7 niezmieniony
-- [x] 3.5 Zgodność z `research.md`: liczby 30 / 13 / 1 / 16, atrybucja Q1, Q3, Q4 i forma bramki (statyczna) pokrywają się z ustaleniami
+- [x] 3.4 Pełne przeczytanie `test-plan.md`: brak sprzeczności między §2, §3, §5 i §6.6; §7 niezmieniony — 186240a
+- [x] 3.5 Zgodność z `research.md`: liczby 30 / 13 / 1 / 16, atrybucja Q1, Q3, Q4 i forma bramki (statyczna) pokrywają się z ustaleniami — 186240a
