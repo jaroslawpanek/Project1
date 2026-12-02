@@ -6,7 +6,7 @@
 >
 > Refresh: re-run `/10x-test-plan --refresh` when stale (see §8).
 >
-> Last updated: 2026-11-30
+> Last updated: 2026-12-02
 
 ## 1. Strategy
 
@@ -53,7 +53,7 @@ research's job, see §1 principle #3).
 |------|-----------------------------|----------------|--------------------------------------|-----------------------|-----------------------|
 | #1 | Konto B nie widzi, nie zmienia i nie kasuje fiszek konta A żadną ścieżką (lista, zapis, ocena, usuwanie) | „Polityka RLS istnieje, więc izolacja działa" | tabele i polityki per operacja i rola; jak tworzyć dwie tożsamości testowe lokalnie | integration na lokalnym Supabase z dwoma kontami | test z jednym kontem; asercja skopiowana z definicji polityki |
 | #2 | Każda tabela ma uprawnienia potrzebne rolom aplikacji także na hostowanym projekcie | „Zielone lokalnie znaczy zielone na produkcji" | jak odczytać uprawnienia hostowanego projektu bez ruszania danych; różnice domyślnych uprawnień lokalnego i hostowanego Supabase | kontrola w bramce: migracje vs katalog uprawnień | zakładanie, że domyślne uprawnienia lokalne są takie same jak hostowane |
-| #3 | Dla każdej oceny termin jest zgodny z regułą SM-2 z niezależnego źródła, także na granicach (pierwsza ocena, najniższa ocena, długi odstęp, pominięte dni) | „Test odtwarza wzór z kodu" (problem wyroczni) | gdzie liczony jest termin; co jest zapisywane; istniejące pokrycie w `test:scheduler` i jego źródło wyroczni | unit / property na czystej logice planowania | oczekiwana wartość policzona tym samym kodem; tylko happy path |
+| #3 | Dla każdej oceny termin jest zgodny z regułą SM-2 z niezależnego źródła, także na granicach (pierwsza ocena, najniższa ocena, długi odstęp, pominięte dni) | „Test odtwarza wzór z kodu" (problem wyroczni) | gdzie liczony jest termin; co jest zapisywane; istniejące pokrycie w `test:scheduler` i jego źródło wyroczni (czy literały w `scripts/test-scheduler.mjs` pochodzą z niezależnego źródła SM-2 — niepotwierdzone w odświeżeniu 2026-12-02; pominięte dni nie mają przypadku) | unit / property na czystej logice planowania | oczekiwana wartość policzona tym samym kodem; tylko happy path |
 | #4 | Serwer odrzuca termin podany przez klienta oraz oceny i kasowania cudzych fiszek | „Zalogowany znaczy uprawniony do tego zasobu" | co przyjmuje endpoint oceny; kto ustala termin; sprawdzanie własności | integration endpointu z dwoma kontami | testowanie wyłącznie z własnym kontem |
 | #5 | Po błędzie modelu tekst źródłowy zostaje i można ponowić; błąd jest widoczny i nie udaje sukcesu | „Status 200 znaczy sukces" | granica wywołania LLM; mapowanie błędów; kształt odpowiedzi; zachowanie przy 503 obu modeli | integration z podstawionym dostawcą modelu | mockowanie wnętrzności zamiast granicy zewnętrznej |
 | #6 | Serwer odrzuca za długi tekst, zanim dojdzie do modelu, niezależnie od klienta | „Walidacja w formularzu wystarcza" | gdzie serwer waliduje wejście; czy istnieje jakikolwiek limit częstości | integration endpointu | test tylko z pozycji UI |
@@ -239,7 +239,7 @@ contributors should respect these unless the underlying assumption changes.
 
 ## 8. Freshness Ledger
 
-- Strategy (§1–§5) last reviewed: 2026-11-30
+- Strategy (§1–§5) last reviewed: 2026-12-02
 - Stack versions last verified: 2026-11-30 (Vitest 5.1.2, checked: 2026-11-30)
 - AI-native tool references last verified: 2026-11-30 (brak)
 

@@ -224,25 +224,25 @@ Orkiestrator `/10x-test-plan` odczytuje statusy faz z §3; nowa Faza 2 ma status
 
 #### Automated
 
-- [x] 2.1 Tabela §3 ma 5 wierszy faz: `grep -cE "^\| [1-5] \|" context/foundation/test-plan.md` zwraca 5
-- [x] 2.2 Nie zostały nieaktualne odwołania do bramki jako Fazy 4: `grep -nE "§3 Phase 4|see Phase 4" context/foundation/test-plan.md` zwraca wyłącznie odwołania do granic generowania (§4 API mocking, §6.4)
-- [x] 2.3 Bramka wskazuje Fazę 2: `grep -n "§3 Phase 2" context/foundation/test-plan.md` zwraca wiersz bramki w §5, §6.5, §6.6 i §4 Provider/platform
-- [x] 2.4 Nowa nazwa fazy: `grep -n "Bramka parytetu migracji" context/foundation/test-plan.md` zwraca wiersz §3
+- [x] 2.1 Tabela §3 ma 5 wierszy faz: `grep -cE "^\| [1-5] \|" context/foundation/test-plan.md` zwraca 5 — 0394734
+- [x] 2.2 Nie zostały nieaktualne odwołania do bramki jako Fazy 4: `grep -nE "§3 Phase 4|see Phase 4" context/foundation/test-plan.md` zwraca wyłącznie odwołania do granic generowania (§4 API mocking, §6.4) — 0394734
+- [x] 2.3 Bramka wskazuje Fazę 2: `grep -n "§3 Phase 2" context/foundation/test-plan.md` zwraca wiersz bramki w §5, §6.5, §6.6 i §4 Provider/platform — 0394734
+- [x] 2.4 Nowa nazwa fazy: `grep -n "Bramka parytetu migracji" context/foundation/test-plan.md` zwraca wiersz §3 — 0394734
 
 #### Manual
 
-- [x] 2.5 Przeczytać §3, §4, §5 razem: każde odwołanie do numeru fazy wskazuje właściwą fazę, a dawny zakres „wpięcia w CI” nie dubluje tego, co działa już w jobach `ci` i `smoke`
-- [x] 2.6 Zastrzeżenie o rezydualnej luce w §5 jest jednoznaczne i nie obiecuje weryfikacji hostowanej
+- [x] 2.5 Przeczytać §3, §4, §5 razem: każde odwołanie do numeru fazy wskazuje właściwą fazę, a dawny zakres „wpięcia w CI” nie dubluje tego, co działa już w jobach `ci` i `smoke` — 0394734
+- [x] 2.6 Zastrzeżenie o rezydualnej luce w §5 jest jednoznaczne i nie obiecuje weryfikacji hostowanej — 0394734
 
 ### Phase 3: Rejestr świeżości i spójność
 
 #### Automated
 
-- [ ] 3.1 Data nagłówka: `grep -n "Last updated: 2026-12-02" context/foundation/test-plan.md` zwraca 1 linię
-- [ ] 3.2 Rejestr: `grep -n "Strategy (§1–§5) last reviewed: 2026-12-02" context/foundation/test-plan.md` zwraca 1 linię; `grep -n "Stack versions last verified: 2026-11-30" context/foundation/test-plan.md` zwraca 1 linię
-- [ ] 3.3 Zmieniony jest wyłącznie `test-plan.md` oraz folder zmiany: `git status --short context/foundation` pokazuje tylko `test-plan.md`
+- [x] 3.1 Data nagłówka: `grep -n "Last updated: 2026-12-02" context/foundation/test-plan.md` zwraca 1 linię
+- [x] 3.2 Rejestr: `grep -n "Strategy (§1–§5) last reviewed: 2026-12-02" context/foundation/test-plan.md` zwraca 1 linię; `grep -n "Stack versions last verified: 2026-11-30" context/foundation/test-plan.md` zwraca 1 linię
+- [x] 3.3 Zmieniony jest wyłącznie `test-plan.md` oraz folder zmiany: `git status --short context/foundation` pokazuje tylko `test-plan.md`
 
 #### Manual
 
-- [ ] 3.4 Pełne przeczytanie `test-plan.md`: brak sprzeczności między §2, §3, §5 i §6.6; §7 niezmieniony
-- [ ] 3.5 Zgodność z `research.md`: liczby 30 / 13 / 1 / 16, atrybucja Q1, Q3, Q4 i forma bramki (statyczna) pokrywają się z ustaleniami
+- [x] 3.4 Pełne przeczytanie `test-plan.md`: brak sprzeczności między §2, §3, §5 i §6.6; §7 niezmieniony
+- [x] 3.5 Zgodność z `research.md`: liczby 30 / 13 / 1 / 16, atrybucja Q1, Q3, Q4 i forma bramki (statyczna) pokrywają się z ustaleniami
