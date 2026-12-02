@@ -27,7 +27,7 @@ Tests follow three non-negotiable principles for this project:
    research disagree about where the failure lives, research is the
    ground truth.
 
-Hot-spot scope used for likelihood weighting: `src/`, `supabase/migrations/`, `scripts/` (30 days, 29 commits; docs, archive, build output excluded).
+Hot-spot scope used for likelihood weighting: `src/`, `supabase/migrations/`, `scripts/` (30 days, 30 commits; docs, archive, build output excluded).
 
 ## 2. Risk Map
 
@@ -40,12 +40,12 @@ research's job, see §1 principle #3).
 | # | Risk (failure scenario) | Impact | Likelihood | Source (evidence — not anchor) |
 |---|-------------------------|--------|------------|--------------------------------|
 | 1 | Po zmianie RLS lub migracji użytkownik widzi albo modyfikuje fiszki innego konta | High | Medium | PRD Guardrails (izolacja danych); interview Q1; hot-spot dir `supabase/migrations/` (5 commits/30d) |
-| 2 | Migracja działa lokalnie, a na hostowanym Supabase zapis lub lista fiszek kończy się `permission denied` | High | High | interview Q2; `lessons.md` (incydent na produkcji); hot-spot dir `supabase/migrations/` (5 commits/30d) |
+| 2 | Migracja działa lokalnie, a na hostowanym Supabase zapis lub lista fiszek kończy się `permission denied` | High | High | interview 2026-12-02 Q1, Q3, Q4; `lessons.md` (incydent na produkcji); hot-spot dir `supabase/migrations/` (5 commits/30d) |
 | 3 | Ocena fiszki daje błędny termin następnej powtórki: fiszka znika na tygodnie albo wraca w kółko | High | High | interview Q3; prd-v2 (reguła SM-2, FR-011); roadmap S-08 Unknowns (pominięte dni, algorytm); hot-spot dir `src/lib/services/` (6 commits/30d) |
 | 4 | Klient ustawia termin powtórki lub ocenia i kasuje fiszkę cudzego konta (autoryzacja własności, IDOR) | High | Medium | roadmap S-08 Unknowns (termin zapisywalny przez klienta); roadmap S-07 Risk; hot-spot dir `src/pages/api/flashcards/` (6 commits/30d) |
-| 5 | Błąd modelu AI (503 obu modeli, śmieciowa odpowiedź) gubi wklejony tekst albo UI pokazuje to jako sukces | Medium | Medium | PRD Guardrails (tekst nie ginie); roadmap S-02 Risk; tech-stack.md (pojedynczy krótki request na edge); hot-spot dirs `src/lib/services/` (6), `src/components/` (17) |
+| 5 | Błąd modelu AI (503 obu modeli, śmieciowa odpowiedź) gubi wklejony tekst albo UI pokazuje to jako sukces | Medium | Medium | PRD Guardrails (tekst nie ginie); roadmap S-02 Risk; tech-stack.md (pojedynczy krótki request na edge); hot-spot dirs `src/lib/services/` (6), `src/components/` (13) |
 | 6 | Tekst ponad limit 5000 znaków albo masowe wywołania generowania wyczerpują budżet modelu, bo serwer ufa klientowi | Medium | Medium | PRD NFR (limit długości, ochrona budżetu); abuse lens (zasób kosztowny) |
-| 7 | Wylogowany użytkownik wchodzi na chronione widoki lub endpointy po zmianie auth/middleware | High | Low | PRD FR-001 i Access Control; hot-spot dir `src/components/auth/` (6 commits/30d) |
+| 7 | Wylogowany użytkownik wchodzi na chronione widoki lub endpointy po zmianie auth/middleware | High | Low | PRD FR-001 i Access Control; hot-spot dir `src/components/auth/` (1 commit/30d) |
 
 ### Risk Response Guidance
 
