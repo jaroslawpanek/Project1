@@ -30,3 +30,11 @@ pnpm-debug.log*
 # local helper files, never commit
 pomoc/
 .dev.vars.remote.bak
+
+# Playwright
+playwright/.auth/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+.playwright-cli/
