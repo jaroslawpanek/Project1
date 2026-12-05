@@ -2,7 +2,10 @@
 //   node scripts/test-report-error.mjs
 // Node imports the .ts file directly (type stripping), so the helper must stay free of runtime imports.
 /* global Request */
-import { reportError, routeContext } from "../src/lib/report-error.ts";
+// Namespace import: a missing export must fail the new checks individually, not crash the script with a SyntaxError.
+import * as helper from "../src/lib/report-error.ts";
+
+const { reportError, routeContext } = helper;
 
 let failed = 0;
 const check = (name, ok, extra = "") => {
@@ -153,6 +156,177 @@ const ctx = { route: "POST /api/flashcards", userId: "11111111-1111-1111-1111-11
   check("routeContext tolerates a missing user and header", anonymous.userId === null && anonymous.requestId === null);
   const nullUser = routeContext({ request: new Request("http://x/"), locals: { user: null } }, "GET /r");
   check("routeContext tolerates a null user", nullUser.userId === null);
+}
+
+/** Runs a check body; a throw (including a missing export) is recorded as a failed check, not a crash. */
+function run(name, body) {
+  try {
+    check(name, body() === true);
+  } catch (error) {
+    check(name, false, error instanceof Error ? error.message : String(error));
+  }
+}
+const need = (name) => {
+  if (typeof helper[name] !== "function") throw new Error(`missing export: ${name}`);
+  return helper[name];
+};
+
+// 7. isAuthIncident separates expected auth outcomes from incidents.
+{
+  const sessionMissing = (status) => {
+    const error = new Error("Auth session missing!");
+    error.name = "AuthSessionMissingError";
+    if (status !== undefined) error.status = status;
+    return error;
+  };
+  const withStatus = (status, code) => Object.assign(new Error("auth"), { status, code });
+  const throwingStatus = {
+    get status() {
+      throw new Error("getter boom");
+    },
+    get name() {
+      throw new Error("getter boom");
+    },
+  };
+
+  run("isAuthIncident: null is not an incident", () => need("isAuthIncident")(null) === false);
+  run("isAuthIncident: undefined is not an incident", () => need("isAuthIncident")(undefined) === false);
+  run(
+    "isAuthIncident: AuthSessionMissingError without status is expected",
+    () => need("isAuthIncident")(sessionMissing()) === false,
+  );
+  run(
+    "isAuthIncident: AuthSessionMissingError with status is expected",
+    () => need("isAuthIncident")(sessionMissing(400)) === false,
+  );
+  run(
+    "isAuthIncident: 400 invalid_credentials is expected",
+    () => need("isAuthIncident")(withStatus(400, "invalid_credentials")) === false,
+  );
+  run(
+    "isAuthIncident: 422 weak_password is expected",
+    () => need("isAuthIncident")(withStatus(422, "weak_password")) === false,
+  );
+  run("isAuthIncident: 403 is expected", () => need("isAuthIncident")(withStatus(403)) === false);
+  for (const status of [500, 502, 503, 429, 0]) {
+    run(`isAuthIncident: status ${status} is an incident`, () => need("isAuthIncident")(withStatus(status)) === true);
+  }
+  run(
+    "isAuthIncident: plain Error without status is an incident",
+    () => need("isAuthIncident")(new Error("boom")) === true,
+  );
+  run("isAuthIncident: string error is an incident", () => need("isAuthIncident")("fetch failed") === true);
+  run("isAuthIncident: throwing getter does not throw", () => {
+    const fn = need("isAuthIncident");
+    try {
+      return typeof fn(throwingStatus) === "boolean";
+    } catch {
+      return false;
+    }
+  });
+}
+
+// 8. reportAuthError reports incidents only.
+{
+  const expected = Object.assign(new Error("Invalid login credentials"), { status: 400, code: "invalid_credentials" });
+  run(
+    "reportAuthError: expected error writes zero lines",
+    () => capture(() => need("reportAuthError")("auth.expected", expected, ctx)).length === 0,
+  );
+
+  const incident = Object.assign(new Error("upstream down"), {
+    name: "AuthRetryableFetchError",
+    status: 503,
+    code: "upstream",
+  });
+  const lines = capture(() => {
+    try {
+      need("reportAuthError")("auth.incident", incident, ctx);
+    } catch {
+      // surfaced below via the line count
+    }
+  });
+  run("reportAuthError: incident writes exactly one line", () => lines.length === 1);
+  run("reportAuthError: incident line has event, context and cause fields", () => {
+    const record = JSON.parse(lines[0]);
+    return (
+      record.event === "auth.incident" &&
+      record.route === ctx.route &&
+      record.userId === ctx.userId &&
+      record.requestId === ctx.requestId &&
+      record.cause?.status === 503 &&
+      record.cause?.code === "upstream" &&
+      record.cause?.name === "AuthRetryableFetchError"
+    );
+  });
+  run("reportAuthError: e-mail in message is redacted", () => {
+    const out = capture(() =>
+      need("reportAuthError")("auth.email", { status: 500, message: "User jan.kowalski@example.com failed" }, ctx),
+    ).join("\n");
+    return out.includes("[redacted-email]") && !out.includes("jan.kowalski@example.com");
+  });
+}
+
+// 9. reportErrorOnce reports the first occurrence of an event only. The module is shared, so every case uses its own event.
+{
+  run("reportErrorOnce: three calls with one event write one line", () => {
+    const once = need("reportErrorOnce");
+    return (
+      capture(() => {
+        once("once.triple", new Error("a"), ctx);
+        once("once.triple", new Error("b"), ctx);
+        once("once.triple", new Error("c"), ctx);
+      }).length === 1
+    );
+  });
+  run("reportErrorOnce: a different event writes its own line", () => {
+    const once = need("reportErrorOnce");
+    const lines = capture(() => {
+      once("once.first", new Error("a"), ctx);
+      once("once.second", new Error("b"), ctx);
+    });
+    return (
+      lines.length === 2 && JSON.parse(lines[0]).event === "once.first" && JSON.parse(lines[1]).event === "once.second"
+    );
+  });
+  run("reportErrorOnce: context fields appear in the line", () => {
+    const once = need("reportErrorOnce");
+    const lines = capture(() => once("once.context", new Error("a"), { ...ctx, count: 2 }));
+    const record = lines.length === 1 ? JSON.parse(lines[0]) : null;
+    return (
+      record?.event === "once.context" &&
+      record?.route === ctx.route &&
+      record?.userId === ctx.userId &&
+      record?.requestId === ctx.requestId &&
+      record?.count === 2
+    );
+  });
+  run("reportErrorOnce: circular cause does not throw", () => {
+    const once = need("reportErrorOnce");
+    const circular = { name: "Loop" };
+    circular.self = circular;
+    let threw = false;
+    capture(() => {
+      try {
+        once("once.circular", circular, ctx);
+      } catch {
+        threw = true;
+      }
+    });
+    return !threw;
+  });
+  run("reportErrorOnce: undefined cause does not throw", () => {
+    const once = need("reportErrorOnce");
+    let threw = false;
+    capture(() => {
+      try {
+        once("once.undefined", undefined, ctx);
+      } catch {
+        threw = true;
+      }
+    });
+    return !threw;
+  });
 }
 
 if (failed > 0) {

@@ -221,13 +221,13 @@ None. No schema, configuration or secret changes; the change is code-only and de
 
 #### Automated
 
-- [ ] 1.1 New cases fail before the implementation exists: `npm run test:report-error` exits non-zero
-- [ ] 1.2 Unit tests pass after the implementation: `npm run test:report-error`
-- [ ] 1.3 Linting passes: `npm run lint`
+- [x] 1.1 New cases fail before the implementation exists: `npm run test:report-error` exits non-zero
+- [x] 1.2 Unit tests pass after the implementation: `npm run test:report-error`
+- [x] 1.3 Linting passes: `npm run lint`
 
 #### Manual
 
-- [ ] 1.4 Reviewing the diff shows the new functions copy no field beyond the existing allow-list
+- [x] 1.4 Reviewing the diff shows the new functions copy no field beyond the existing allow-list
 
 ### Phase 2: Middleware and missing secrets (B2, P2, B3)
 

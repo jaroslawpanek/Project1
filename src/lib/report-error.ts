@@ -83,6 +83,35 @@ export function reportError(event: string, cause?: unknown, context: ReportConte
   }
 }
 
+/** True for real auth incidents (network, rate limit, 5xx, unknown); false for expected user outcomes. Never throws. */
+export function isAuthIncident(error: unknown): boolean {
+  if (error === null || error === undefined) return false;
+  if (read(error, "name") === "AuthSessionMissingError") return false;
+  const status = read(error, "status");
+  if (typeof status === "number" && Number.isFinite(status)) {
+    return status === 0 || status === 429 || status >= 500;
+  }
+  return true;
+}
+
+/** Reports an auth error only when it is an incident (wrong password, anonymous visitors stay silent). Never throws. */
+export function reportAuthError(event: string, error: unknown, context?: ReportContext): void {
+  if (isAuthIncident(error)) reportError(event, error, context);
+}
+
+const reportedOnce = new Set<string>();
+
+/** Reports the first occurrence of `event` per module instance (isolate); later calls do nothing. Never throws. */
+export function reportErrorOnce(event: string, cause?: unknown, context?: ReportContext): void {
+  try {
+    if (reportedOnce.has(event)) return;
+    reportedOnce.add(event);
+  } catch {
+    return;
+  }
+  reportError(event, cause, context);
+}
+
 /** Shared route / user / request id for a call site; `requestId` comes from Cloudflare's `cf-ray` header. */
 export function routeContext(
   source: RouteContextSource,
