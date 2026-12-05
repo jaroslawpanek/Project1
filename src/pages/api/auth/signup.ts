@@ -1,8 +1,15 @@
 import type { APIRoute } from "astro";
+import { reportAuthError, routeContext } from "@/lib/report-error";
 import { createClient } from "@/lib/supabase";
 
 export const POST: APIRoute = async (context) => {
-  const form = await context.request.formData();
+  // A malformed body is an expected client fault: answer 400 without writing an error line.
+  let form: FormData;
+  try {
+    form = await context.request.formData();
+  } catch {
+    return new Response("Nieprawidłowe dane formularza", { status: 400 });
+  }
   const email = form.get("email") as string;
   const password = form.get("password") as string;
 
@@ -13,6 +20,7 @@ export const POST: APIRoute = async (context) => {
   const { error } = await supabase.auth.signUp({ email, password });
 
   if (error) {
+    reportAuthError("auth.signup_failed", error, routeContext(context, "POST /api/auth/signup"));
     return context.redirect(`/auth/signup?error=${encodeURIComponent(error.message)}`);
   }
 
