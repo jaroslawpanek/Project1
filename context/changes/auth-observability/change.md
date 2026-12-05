@@ -1,7 +1,7 @@
 ---
 change_id: auth-observability
 title: Raportowanie awarii auth, middleware i braku konfiguracji Supabase
-status: implementing
+status: implemented
 created: 2026-12-05
 updated: 2026-12-05
 archived_at: null

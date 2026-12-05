@@ -242,22 +242,22 @@ None. No schema, configuration or secret changes; the change is code-only and de
 
 - [x] 2.5 With the local stack running, `npm run test:integration` still passes (redirects and 401s unchanged) — 9098334
 - [x] 2.6 In `npm run dev` with `SUPABASE_URL` and `SUPABASE_KEY` unset, several requests to `/` and `/dashboard` print exactly one `supabase.not_configured` line and `/dashboard` still redirects to sign-in — 9098334
-- [x] 2.7 An anonymous request to `/dashboard` (no cookies) prints no `auth.get_user_failed` line
+- [x] 2.7 An anonymous request to `/dashboard` (no cookies) prints no `auth.get_user_failed` line — 9098334
 - [x] 2.8 After signing in locally and then stopping the local Supabase stack, reloading `/dashboard` prints one `auth.get_user_failed` line with route and cause status 0, no e-mail, and still redirects to sign-in — 9098334
 
 ### Phase 3: Auth routes and final gates (B1, B4)
 
 #### Automated
 
-- [x] 3.1 Unit tests pass: `npm run test:report-error`
-- [x] 3.2 Linting passes: `npm run lint`
-- [x] 3.3 Type check reports no errors in touched files: `npx astro check`
-- [x] 3.4 Production build succeeds: `npm run build`
+- [x] 3.1 Unit tests pass: `npm run test:report-error` — 107a39d
+- [x] 3.2 Linting passes: `npm run lint` — 107a39d
+- [x] 3.3 Type check reports no errors in touched files: `npx astro check` — 107a39d
+- [x] 3.4 Production build succeeds: `npm run build` — 107a39d
 
 #### Manual
 
-- [x] 3.5 With the local stack running, `npm run test:integration` still passes
-- [x] 3.6 A sign-in with a wrong password prints no error line and redirects as before
-- [x] 3.7 With the local Supabase stack stopped, a sign-in and a sign-up each print one `auth.signin_failed` / `auth.signup_failed` line with status 0 and no e-mail, and redirect as before
-- [x] 3.8 `POST /api/auth/signin` with `Content-Type: application/json` and a JSON body returns 400 and prints no error line
-- [x] 3.9 `/10x-observability-audit --verify context/audits/observability/2026-12-05_verify-generate-auth-save-review.md` reports B1, B2, B3, B4 and the middleware half of P2 as fixed
+- [x] 3.5 With the local stack running, `npm run test:integration` still passes — 107a39d
+- [x] 3.6 A sign-in with a wrong password prints no error line and redirects as before — 107a39d
+- [x] 3.7 With the local Supabase stack stopped, a sign-in and a sign-up each print one `auth.signin_failed` / `auth.signup_failed` line with status 0 and no e-mail, and redirect as before — 107a39d
+- [x] 3.8 `POST /api/auth/signin` with `Content-Type: application/json` and a JSON body returns 400 and prints no error line — 107a39d
+- [x] 3.9 `/10x-observability-audit --verify context/audits/observability/2026-12-05_verify-generate-auth-save-review.md` reports B1, B2, B3, B4 and the middleware half of P2 as fixed — 107a39d
