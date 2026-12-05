@@ -1,9 +1,11 @@
 import { createServerClient, parseCookieHeader } from "@supabase/ssr";
 import type { AstroCookies } from "astro";
 import { SUPABASE_URL, SUPABASE_KEY } from "astro:env/server";
+import { reportErrorOnce } from "@/lib/report-error";
 
 export function createClient(requestHeaders: Headers, cookies: AstroCookies) {
   if (!SUPABASE_URL || !SUPABASE_KEY) {
+    reportErrorOnce("supabase.not_configured");
     return null;
   }
   return createServerClient(SUPABASE_URL, SUPABASE_KEY, {

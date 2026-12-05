@@ -221,29 +221,29 @@ None. No schema, configuration or secret changes; the change is code-only and de
 
 #### Automated
 
-- [x] 1.1 New cases fail before the implementation exists: `npm run test:report-error` exits non-zero
-- [x] 1.2 Unit tests pass after the implementation: `npm run test:report-error`
-- [x] 1.3 Linting passes: `npm run lint`
+- [x] 1.1 New cases fail before the implementation exists: `npm run test:report-error` exits non-zero — 150ebb2
+- [x] 1.2 Unit tests pass after the implementation: `npm run test:report-error` — 150ebb2
+- [x] 1.3 Linting passes: `npm run lint` — 150ebb2
 
 #### Manual
 
-- [x] 1.4 Reviewing the diff shows the new functions copy no field beyond the existing allow-list
+- [x] 1.4 Reviewing the diff shows the new functions copy no field beyond the existing allow-list — 150ebb2
 
 ### Phase 2: Middleware and missing secrets (B2, P2, B3)
 
 #### Automated
 
-- [ ] 2.1 Unit tests still pass: `npm run test:report-error`
-- [ ] 2.2 Linting passes: `npm run lint`
-- [ ] 2.3 Type check reports no errors in touched files: `npx astro check`
-- [ ] 2.4 Production build succeeds: `npm run build`
+- [x] 2.1 Unit tests still pass: `npm run test:report-error`
+- [x] 2.2 Linting passes: `npm run lint`
+- [x] 2.3 Type check reports no errors in touched files: `npx astro check`
+- [x] 2.4 Production build succeeds: `npm run build`
 
 #### Manual
 
-- [ ] 2.5 With the local stack running, `npm run test:integration` still passes (redirects and 401s unchanged)
-- [ ] 2.6 In `npm run dev` with `SUPABASE_URL` and `SUPABASE_KEY` unset, several requests to `/` and `/dashboard` print exactly one `supabase.not_configured` line and `/dashboard` still redirects to sign-in
-- [ ] 2.7 An anonymous request to `/dashboard` (no cookies) prints no `auth.get_user_failed` line
-- [ ] 2.8 After signing in locally and then stopping the local Supabase stack, reloading `/dashboard` prints one `auth.get_user_failed` line with route and cause status 0, no e-mail, and still redirects to sign-in
+- [x] 2.5 With the local stack running, `npm run test:integration` still passes (redirects and 401s unchanged)
+- [x] 2.6 In `npm run dev` with `SUPABASE_URL` and `SUPABASE_KEY` unset, several requests to `/` and `/dashboard` print exactly one `supabase.not_configured` line and `/dashboard` still redirects to sign-in
+- [x] 2.7 An anonymous request to `/dashboard` (no cookies) prints no `auth.get_user_failed` line
+- [x] 2.8 After signing in locally and then stopping the local Supabase stack, reloading `/dashboard` prints one `auth.get_user_failed` line with route and cause status 0, no e-mail, and still redirects to sign-in
 
 ### Phase 3: Auth routes and final gates (B1, B4)
 
