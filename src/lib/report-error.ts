@@ -89,7 +89,13 @@ export function isAuthIncident(error: unknown): boolean {
   if (read(error, "name") === "AuthSessionMissingError") return false;
   const status = read(error, "status");
   if (typeof status === "number" && Number.isFinite(status)) {
-    return status === 0 || status === 429 || status >= 500;
+    if (status === 0 || status === 429 || status >= 500) return true;
+    // A gateway rejection (bad or rotated API key) carries no GoTrue error code; real user outcomes do.
+    if (status === 401 || status === 403) {
+      const code = read(error, "code");
+      return typeof code !== "string" || code === "invalid_api_key" || code === "no_api_key";
+    }
+    return false;
   }
   return true;
 }
@@ -97,6 +103,27 @@ export function isAuthIncident(error: unknown): boolean {
 /** Reports an auth error only when it is an incident (wrong password, anonymous visitors stay silent). Never throws. */
 export function reportAuthError(event: string, error: unknown, context?: ReportContext): void {
   if (isAuthIncident(error)) reportError(event, error, context);
+}
+
+const lastReportedAt = new Map<string, number>();
+
+/** Like reportAuthError, but at most one line per `event` per `windowMs` per module instance. Never throws. */
+export function reportAuthErrorThrottled(
+  event: string,
+  error: unknown,
+  context?: ReportContext,
+  windowMs = 60_000,
+  now = Date.now(),
+): void {
+  if (!isAuthIncident(error)) return;
+  try {
+    const last = lastReportedAt.get(event);
+    if (last !== undefined && now - last < windowMs) return;
+    lastReportedAt.set(event, now);
+  } catch {
+    return;
+  }
+  reportError(event, error, context);
 }
 
 const reportedOnce = new Set<string>();

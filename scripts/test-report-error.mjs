@@ -207,7 +207,13 @@ const need = (name) => {
     "isAuthIncident: 422 weak_password is expected",
     () => need("isAuthIncident")(withStatus(422, "weak_password")) === false,
   );
-  run("isAuthIncident: 403 is expected", () => need("isAuthIncident")(withStatus(403)) === false);
+  run("isAuthIncident: 403 bad_jwt is expected", () => need("isAuthIncident")(withStatus(403, "bad_jwt")) === false);
+  run("isAuthIncident: 401 without code is an incident", () => need("isAuthIncident")(withStatus(401)) === true);
+  run("isAuthIncident: 403 without code is an incident", () => need("isAuthIncident")(withStatus(403)) === true);
+  run(
+    "isAuthIncident: 401 invalid_api_key is an incident",
+    () => need("isAuthIncident")(withStatus(401, "invalid_api_key")) === true,
+  );
   for (const status of [500, 502, 503, 429, 0]) {
     run(`isAuthIncident: status ${status} is an incident`, () => need("isAuthIncident")(withStatus(status)) === true);
   }
@@ -301,19 +307,21 @@ const need = (name) => {
       record?.count === 2
     );
   });
-  run("reportErrorOnce: circular cause does not throw", () => {
+  run("reportErrorOnce: circular values in read fields do not throw and still write one valid line", () => {
     const once = need("reportErrorOnce");
-    const circular = { name: "Loop" };
-    circular.self = circular;
+    const loop = { name: "Loop" };
+    loop.self = loop;
+    const hostile = { name: "AuthApiError", status: 500, message: loop, code: loop };
     let threw = false;
-    capture(() => {
+    const lines = capture(() => {
       try {
-        once("once.circular", circular, ctx);
+        once("once.circular", hostile, ctx);
       } catch {
         threw = true;
       }
     });
-    return !threw;
+    const record = lines.length === 1 ? JSON.parse(lines[0]) : null;
+    return !threw && record?.event === "once.circular" && record?.cause?.status === 500;
   });
   run("reportErrorOnce: undefined cause does not throw", () => {
     const once = need("reportErrorOnce");
@@ -326,6 +334,48 @@ const need = (name) => {
       }
     });
     return !threw;
+  });
+}
+
+// 10. reportAuthErrorThrottled: at most one line per event per window. The clock is injected; every case uses its own event.
+{
+  const incident = { name: "AuthRetryableFetchError", status: 0, message: "Network connection lost." };
+  const callAt = (event, error, now, windowMs = 60_000) =>
+    capture(() => need("reportAuthErrorThrottled")(event, error, ctx, windowMs, now));
+
+  run("reportAuthErrorThrottled: expected error writes nothing", () => {
+    const lines = callAt("thr.expected", { name: "AuthApiError", status: 400, code: "invalid_credentials" }, 1_000);
+    return lines.length === 0;
+  });
+  run("reportAuthErrorThrottled: first incident in the window is reported with context", () => {
+    const lines = callAt("thr.first", incident, 1_000);
+    const record = lines.length === 1 ? JSON.parse(lines[0]) : null;
+    return (
+      record?.event === "thr.first" &&
+      record?.route === ctx.route &&
+      record?.requestId === ctx.requestId &&
+      record?.cause?.status === 0
+    );
+  });
+  run("reportAuthErrorThrottled: second incident inside the window is silent", () => {
+    const first = callAt("thr.window", incident, 1_000);
+    const second = callAt("thr.window", incident, 1_000 + 59_999);
+    return first.length === 1 && second.length === 0;
+  });
+  run("reportAuthErrorThrottled: reports again once the window has passed", () => {
+    const first = callAt("thr.again", incident, 1_000);
+    const second = callAt("thr.again", incident, 1_000 + 60_000);
+    return first.length === 1 && second.length === 1;
+  });
+  run("reportAuthErrorThrottled: different events have independent windows", () => {
+    const a = callAt("thr.a", incident, 1_000);
+    const b = callAt("thr.b", incident, 1_001);
+    return a.length === 1 && b.length === 1;
+  });
+  run("reportAuthErrorThrottled: an expected error does not open a window", () => {
+    const silent = callAt("thr.gate", { status: 400, code: "invalid_credentials" }, 1_000);
+    const reported = callAt("thr.gate", incident, 1_001);
+    return silent.length === 0 && reported.length === 1;
   });
 }
 

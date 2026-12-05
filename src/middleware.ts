@@ -1,5 +1,5 @@
 import { defineMiddleware } from "astro:middleware";
-import { reportAuthError, reportError, routeContext } from "@/lib/report-error";
+import { reportAuthErrorThrottled, reportError, routeContext } from "@/lib/report-error";
 import { createClient } from "@/lib/supabase";
 
 const PROTECTED_ROUTES = ["/dashboard"];
@@ -17,20 +17,17 @@ export const onRequest = defineMiddleware(async (context, next) => {
         error,
       } = await supabase.auth.getUser();
       if (error) {
-        reportAuthError(
+        // Throttled: during an auth outage every request would otherwise write a line.
+        reportAuthErrorThrottled(
           "auth.get_user_failed",
           error,
-          routeContext(context, `${context.request.method} ${context.url.pathname}`),
+          routeContext(context, `middleware ${context.request.method}`),
         );
       }
       context.locals.user = user ?? null;
     }
   } catch (err) {
-    reportError(
-      "auth.middleware_failed",
-      err,
-      routeContext(context, `${context.request.method} ${context.url.pathname}`),
-    );
+    reportError("auth.middleware_failed", err, routeContext(context, `middleware ${context.request.method}`));
     throw err;
   }
 
