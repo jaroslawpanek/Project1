@@ -220,26 +220,26 @@ None. No schema, config or dependency changes. Rollback is a plain revert.
 
 #### Automated
 
-- [x] 1.1 Helper unit tests pass: `npm run test:report-error`
-- [x] 1.2 Linting passes: `npm run lint`
+- [x] 1.1 Helper unit tests pass: `npm run test:report-error` — 8ae4157
+- [x] 1.2 Linting passes: `npm run lint` — 8ae4157
 
 #### Manual
 
-- [x] 1.3 Reading `src/lib/report-error.ts` shows no runtime imports and no property of the error object other than `name`, `code`, `status`, `message` being copied
+- [x] 1.3 Reading `src/lib/report-error.ts` shows no runtime imports and no property of the error object other than `name`, `code`, `status`, `message` being copied — 8ae4157
 
 ### Phase 2: API routes
 
 #### Automated
 
-- [ ] 2.1 Helper unit tests still pass: `npm run test:report-error`
-- [ ] 2.2 Linting passes: `npm run lint`
-- [ ] 2.3 Production build succeeds: `npm run build`
+- [x] 2.1 Helper unit tests still pass: `npm run test:report-error`
+- [x] 2.2 Linting passes: `npm run lint`
+- [x] 2.3 Production build succeeds: `npm run build`
 
 #### Manual
 
-- [ ] 2.4 With the local stack running, `npm run test:integration` still passes (responses unchanged)
-- [ ] 2.5 In `npm run dev`, a generate request with an invalid `LLM_API_KEY` returns the same 502 body as before and prints one JSON `generate.failed` line containing `userId` and no source text
-- [ ] 2.6 Rating a not-due card (409) and a missing card (404) print no error line
+- [x] 2.4 With the local stack running, `npm run test:integration` still passes (responses unchanged)
+- [x] 2.5 In `npm run dev`, a generate request with an invalid `LLM_API_KEY` returns the same 502 body as before and prints one JSON `generate.failed` line containing `userId` and no source text
+- [x] 2.6 Rating a not-due card (409) and a missing card (404) print no error line
 
 ### Phase 3: SSR pages and final gates
 

@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
+import { reportError, routeContext } from "@/lib/report-error";
 import { createClient } from "@/lib/supabase";
 import { scheduleReview } from "@/lib/services/review-scheduler";
 import { REVIEW_GRADES } from "@/types";
@@ -48,6 +49,7 @@ export const POST: APIRoute = async (context) => {
     return json({ error: parsed.error.issues[0]?.message ?? "Nieprawidłowe dane." }, 400);
   }
   const { id, grade } = parsed.data;
+  const log = { ...routeContext(context, "POST /api/flashcards/rate"), entityId: id };
 
   const supabase = createClient(context.request.headers, context.cookies);
   if (!supabase) {
@@ -61,6 +63,7 @@ export const POST: APIRoute = async (context) => {
     .eq("id", id)
     .maybeSingle();
   if (readError) {
+    reportError("rate.read_failed", readError, log);
     return json({ error: "Nie udało się zapisać oceny. Spróbuj ponownie." }, 500);
   }
   if (!data) {
@@ -69,6 +72,8 @@ export const POST: APIRoute = async (context) => {
 
   const row = scheduleRowSchema.safeParse(data);
   if (!row.success) {
+    // Field paths only: the offending values come from the user's card and must not be logged.
+    reportError("rate.row_invalid", row.error.issues.map((issue) => issue.path.join(".")).join(","), log);
     return json({ error: "Nie udało się zapisać oceny. Spróbuj ponownie." }, 500);
   }
 
@@ -102,6 +107,7 @@ export const POST: APIRoute = async (context) => {
     .eq("due_at", row.data.due_at)
     .select("id");
   if (updateError) {
+    reportError("rate.update_failed", updateError, log);
     return json({ error: "Nie udało się zapisać oceny. Spróbuj ponownie." }, 500);
   }
   if (updated.length === 0) {

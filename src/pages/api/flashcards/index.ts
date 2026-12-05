@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
+import { reportError, routeContext } from "@/lib/report-error";
 import { createClient } from "@/lib/supabase";
 import { MAX_DELETE_IDS } from "@/types";
 import type { ApiErrorDto, DeleteFlashcardsResponseDto, SaveFlashcardsResponseDto } from "@/types";
@@ -46,6 +47,10 @@ export const POST: APIRoute = async (context) => {
   // user_id is filled by the column default (auth.uid()); RLS enforces ownership.
   const { error } = await supabase.from("flashcards").insert(parsed.data.flashcards);
   if (error) {
+    reportError("flashcards.save_failed", error, {
+      ...routeContext(context, "POST /api/flashcards"),
+      count: parsed.data.flashcards.length,
+    });
     return json({ error: "Nie udało się zapisać fiszek. Spróbuj ponownie." }, 500);
   }
 
@@ -80,6 +85,10 @@ export const DELETE: APIRoute = async (context) => {
   const ids = [...new Set(parsed.data.ids)];
   const { data, error } = await supabase.from("flashcards").delete().in("id", ids).select("id");
   if (error) {
+    reportError("flashcards.delete_failed", error, {
+      ...routeContext(context, "DELETE /api/flashcards"),
+      count: ids.length,
+    });
     return json({ error: "Nie udało się usunąć fiszek. Spróbuj ponownie." }, 500);
   }
 

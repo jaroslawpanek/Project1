@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { LLM_API_KEY } from "astro:env/server";
 import { z } from "zod";
+import { reportError, routeContext } from "@/lib/report-error";
 import { GenerationError, generateFlashcards } from "@/lib/services/flashcard-generator";
 import { MAX_SOURCE_TEXT_LENGTH, type ApiErrorDto, type GenerateFlashcardsResponseDto } from "@/types";
 
@@ -21,7 +22,9 @@ export const POST: APIRoute = async (context) => {
   if (!context.locals.user) {
     return json({ error: "Musisz być zalogowany." }, 401);
   }
+  const log = routeContext(context, "POST /api/flashcards/generate");
   if (!LLM_API_KEY) {
+    reportError("generate.not_configured", undefined, log);
     return json({ error: "Generowanie nie jest skonfigurowane." }, 500);
   }
 
@@ -35,8 +38,10 @@ export const POST: APIRoute = async (context) => {
     return json({ proposals });
   } catch (err) {
     if (err instanceof GenerationError) {
+      reportError("generate.failed", err, log);
       return json({ error: "Nie udało się wygenerować fiszek. Spróbuj ponownie." }, err.status);
     }
-    throw err;
+    reportError("generate.unexpected", err, log);
+    return json({ error: "Nie udało się wygenerować fiszek. Spróbuj ponownie." }, 500);
   }
 };
