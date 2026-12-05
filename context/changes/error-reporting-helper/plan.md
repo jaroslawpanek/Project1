@@ -245,12 +245,12 @@ None. No schema, config or dependency changes. Rollback is a plain revert.
 
 #### Automated
 
-- [x] 3.1 Helper unit tests pass: `npm run test:report-error`
-- [x] 3.2 Linting passes: `npm run lint`
-- [x] 3.3 UI literal check passes: `npm run check:ui`
-- [x] 3.4 Production build succeeds: `npm run build`
+- [x] 3.1 Helper unit tests pass: `npm run test:report-error` — fd3742c
+- [x] 3.2 Linting passes: `npm run lint` — fd3742c
+- [x] 3.3 UI literal check passes: `npm run check:ui` — fd3742c
+- [x] 3.4 Production build succeeds: `npm run build` — fd3742c
 
 #### Manual
 
-- [x] 3.5 With an unreachable Supabase URL in `npm run dev`, `/dashboard/flashcards` and `/dashboard/review` still show the same error banner and each prints one JSON error line with the route
-- [x] 3.6 Normal pages with a healthy stack print no error lines
+- [x] 3.5 With an unreachable Supabase URL in `npm run dev`, `/dashboard/flashcards` and `/dashboard/review` still show the same error banner and each prints one JSON error line with the route — fd3742c
+- [x] 3.6 Normal pages with a healthy stack print no error lines — fd3742c
