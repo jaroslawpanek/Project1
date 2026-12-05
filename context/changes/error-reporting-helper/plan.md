@@ -231,26 +231,26 @@ None. No schema, config or dependency changes. Rollback is a plain revert.
 
 #### Automated
 
-- [x] 2.1 Helper unit tests still pass: `npm run test:report-error`
-- [x] 2.2 Linting passes: `npm run lint`
-- [x] 2.3 Production build succeeds: `npm run build`
+- [x] 2.1 Helper unit tests still pass: `npm run test:report-error` — c5ed0fc
+- [x] 2.2 Linting passes: `npm run lint` — c5ed0fc
+- [x] 2.3 Production build succeeds: `npm run build` — c5ed0fc
 
 #### Manual
 
-- [x] 2.4 With the local stack running, `npm run test:integration` still passes (responses unchanged)
-- [x] 2.5 In `npm run dev`, a generate request with an invalid `LLM_API_KEY` returns the same 502 body as before and prints one JSON `generate.failed` line containing `userId` and no source text
-- [x] 2.6 Rating a not-due card (409) and a missing card (404) print no error line
+- [x] 2.4 With the local stack running, `npm run test:integration` still passes (responses unchanged) — c5ed0fc
+- [x] 2.5 In `npm run dev`, a generate request with an invalid `LLM_API_KEY` returns the same 502 body as before and prints one JSON `generate.failed` line containing `userId` and no source text — c5ed0fc
+- [x] 2.6 Rating a not-due card (409) and a missing card (404) print no error line — c5ed0fc
 
 ### Phase 3: SSR pages and final gates
 
 #### Automated
 
-- [ ] 3.1 Helper unit tests pass: `npm run test:report-error`
-- [ ] 3.2 Linting passes: `npm run lint`
-- [ ] 3.3 UI literal check passes: `npm run check:ui`
-- [ ] 3.4 Production build succeeds: `npm run build`
+- [x] 3.1 Helper unit tests pass: `npm run test:report-error`
+- [x] 3.2 Linting passes: `npm run lint`
+- [x] 3.3 UI literal check passes: `npm run check:ui`
+- [x] 3.4 Production build succeeds: `npm run build`
 
 #### Manual
 
-- [ ] 3.5 With an unreachable Supabase URL in `npm run dev`, `/dashboard/flashcards` and `/dashboard/review` still show the same error banner and each prints one JSON error line with the route
-- [ ] 3.6 Normal pages with a healthy stack print no error lines
+- [x] 3.5 With an unreachable Supabase URL in `npm run dev`, `/dashboard/flashcards` and `/dashboard/review` still show the same error banner and each prints one JSON error line with the route
+- [x] 3.6 Normal pages with a healthy stack print no error lines

@@ -1,6 +1,7 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import FlashcardList from "@/components/FlashcardList";
+import { reportError, routeContext } from "@/lib/report-error";
 import { createClient } from "@/lib/supabase";
 
 // /dashboard/* is protected in src/middleware.ts; RLS limits rows to the signed-in user.
@@ -9,6 +10,8 @@ const { data, error } = supabase
   ? await supabase.from("flashcards").select("id, front, back").order("created_at", { ascending: false })
   : { data: null, error: { message: "Supabase is not configured" } };
 const flashcards = data ?? [];
+// A missing client (not configured) is not a query failure; only real Supabase errors are reported.
+if (error && supabase) reportError("flashcards.list_failed", error, routeContext(Astro, "GET /dashboard/flashcards"));
 ---
 
 <Layout title="Moje fiszki">

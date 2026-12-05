@@ -1,6 +1,7 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import ReviewSession from "@/components/ReviewSession";
+import { reportError, routeContext } from "@/lib/report-error";
 import { createClient } from "@/lib/supabase";
 import type { FlashcardDto } from "@/types";
 
@@ -38,6 +39,8 @@ if (!dueError && dueCards.length === 0 && supabase) {
 }
 
 const error = dueError ?? nextError;
+// A missing client (not configured) is not a query failure; only real Supabase errors are reported.
+if (error && supabase) reportError("review.query_failed", error, routeContext(Astro, "GET /dashboard/review"));
 const nextDueDate = nextDue ? new Date(nextDue) : null;
 // Worker runs in UTC, so the time zone is explicit. An unparsable value (e.g. 'infinity', which a user can
 // write to their own card) must not break the page: the empty state is shown without a date.
