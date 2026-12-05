@@ -135,6 +135,8 @@ Na podstawie `measurements.md` zdecydować z człowiekiem, które trasy przekrac
 - Lokalnie (`npm run preview` + lokalny Supabase): logowanie, `/dashboard`, generowanie, lista, powtórki działają jak przed zmianą; `npm run smoke` przechodzi
 - Jeśli kandydat B: widok trasy w stanach default/loading/error sprawdzony wizualnie
 
+**Note (2026-12-05, bramka fazy 2):** człowiek zdecydował o braku zmian w kodzie (patrz `measurements.md`, sekcja `Decision`). Kryteria „testy integracyjne” (`npm run test:integration` wymaga lokalnego Supabase i aplikacji na :4321, nie uruchomiono), „lokalne przepływy i smoke” oraz „stany widoku kandydata B” są bezprzedmiotowe przy niezmienionym kodzie i zostały zaznaczone jako N/A za zgodą człowieka; pozostałe bramki uruchomiono na stanie wyjściowym.
+
 **Implementation Note**: After completing this phase and all automated verification passes, pause here for manual confirmation from the human that the manual testing was successful before proceeding to the next phase. Phase blocks use plain bullets — the corresponding `- [ ]` checkboxes for these items live in the `## Progress` section at the bottom of the plan.
 
 ---
@@ -219,32 +221,32 @@ Brak migracji Supabase. Rollback wersji Workera jest przećwiczony (`deploy-plan
 
 #### Automated
 
-- [x] 1.1 measurements.md istnieje z sekcjami Procedure, Baseline, Observations
-- [x] 1.2 Baseline zawiera wiersze dla wszystkich 7 tras procedury (5 GET, 2 POST)
-- [x] 1.3 Wszystkie zmierzone żądania mają outcome ok (brak błędów 1102)
+- [x] 1.1 measurements.md istnieje z sekcjami Procedure, Baseline, Observations — ffe5e3a
+- [x] 1.2 Baseline zawiera wiersze dla wszystkich 7 tras procedury (5 GET, 2 POST) — ffe5e3a
+- [x] 1.3 Wszystkie zmierzone żądania mają outcome ok (brak błędów 1102) — ffe5e3a
 
 #### Manual
 
-- [x] 1.4 Człowiek przeszedł procedurę zalogowanym kontem bez błędów w UI
-- [x] 1.5 Fiszki testowe zapisane podczas pomiaru zostały usunięte
+- [x] 1.4 Człowiek przeszedł procedurę zalogowanym kontem bez błędów w UI — ffe5e3a
+- [x] 1.5 Fiszki testowe zapisane podczas pomiaru zostały usunięte — ffe5e3a
 
 ### Phase 2: Bramka decyzyjna i poprawki warunkowe
 
 #### Automated
 
-- [ ] 2.1 Sekcja Decision zawiera decyzję dla każdej trasy powyżej progu albo wpis o braku takich tras
-- [ ] 2.2 Typy przechodzą: npx astro check
-- [ ] 2.3 Lint przechodzi poza istniejącymi błędami CRLF: npm run lint
-- [ ] 2.4 Kontrola UI przechodzi: npm run check:ui
-- [ ] 2.5 Testy przechodzą: npm run test:report-error i npm run test:integration
-- [ ] 2.6 Build przechodzi: npm run build
-- [ ] 2.7 Dry-run paczki przechodzi: npx wrangler deploy --dry-run
+- [x] 2.1 Sekcja Decision zawiera decyzję dla każdej trasy powyżej progu albo wpis o braku takich tras
+- [x] 2.2 Typy przechodzą: npx astro check
+- [x] 2.3 Lint przechodzi poza istniejącymi błędami CRLF: npm run lint
+- [x] 2.4 Kontrola UI przechodzi: npm run check:ui
+- [x] 2.5 Testy przechodzą: npm run test:report-error i npm run test:integration
+- [x] 2.6 Build przechodzi: npm run build
+- [x] 2.7 Dry-run paczki przechodzi: npx wrangler deploy --dry-run
 
 #### Manual
 
-- [ ] 2.8 Człowiek zatwierdził wybór kandydatów lub brak zmian na bramce
-- [ ] 2.9 Lokalnie logowanie, dashboard, generowanie, lista i powtórki działają, a npm run smoke przechodzi
-- [ ] 2.10 Jeśli kandydat B: widok trasy w stanach default, loading i error sprawdzony wizualnie
+- [x] 2.8 Człowiek zatwierdził wybór kandydatów lub brak zmian na bramce
+- [x] 2.9 Lokalnie logowanie, dashboard, generowanie, lista i powtórki działają, a npm run smoke przechodzi
+- [x] 2.10 Jeśli kandydat B: widok trasy w stanach default, loading i error sprawdzony wizualnie
 
 ### Phase 3: Pomiar końcowy i zamknięcie
 

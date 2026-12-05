@@ -37,9 +37,41 @@ Poza procedurą (po 1 próbce): `POST /api/auth/signin` 302, 10 ms; `POST /api/a
 - **Hipoteza z `getUser()` nie znajduje wsparcia także na ścieżce zalogowanej** w tej próbce: `/dashboard`, który woła `getUser()` z siecią (sesja istnieje), ma medianę 4,5 ms, niższą niż anonimowy `/auth/signin` bez żadnej autoryzacji (5 ms) w tej samej próbie.
 - **Sam tail zgubił część zdarzeń przy szybkiej serii żądań** (patrz Procedure); przyszłe pomiary (faza 3) trzeba wykonywać z odstępem ok. 1,5 s.
 
+### Supplement (faza 2, 2026-12-05 20:36 CET): dodatkowe próbki stron z wyspą React
+
+Cel: sprawdzić, czy skoki CPU na `/auth/signin` są cechą tej trasy. Metoda: nowy `wrangler tail`, 20 anonimowych żądań `GET /auth/signin` i 20 `GET /auth/signup` na przemian co 1,5 s, wersja `ade3c1ec`; 40 żądań, wszystkie `outcome: ok`, status 200.
+
+| Trasa | N | CPU w kolejności zdarzeń (ms) | Mediana | Maks. | Żądań > 10 ms |
+|---|---|---|---|---|---|
+| `/auth/signin` | 20 | 6, 37, 5, 31, 5, 5, 3, 9, 4, 12, 7, 4, 2, 3, 4, 8, 4, 3, 3, 2 | 4,5 | 37 | 3 |
+| `/auth/signup` | 20 | 3, 29, 6, 4, 6, 52, 6, 9, 8, 3, 21, 4, 12, 5, 3, 6, 3, 7, 16, 4 | 6 | 52 | 5 |
+
+Wnioski ograniczone do tej próby (anonimowo, jeden klient, jeden punkt obecności):
+- Razem z baseline `/auth/signin` ma 7 żądań powyżej 10 ms na 31 (23%), a `/auth/signup` 5 na 20 (25%); obie trasy renderują wyspę React z `client:load`. Skoki 21–52 ms występują w mniejszości żądań i nie są specyficzne dla `/auth/signin`.
+- `GET /` (bez wyspy React) miał 1 żądanie powyżej 10 ms na 13 (maks. 13 ms) — wyraźnie mniej skoków, ale próba jest mała i nie rozstrzyga o przyczynie.
+- Mediany obu tras (4,5 i 6 ms) spełniają kryterium.
+- W żadnym z 114 zarejestrowanych żądań z tego dokumentu (74 z baseline i 40 z uzupełnienia) nie było błędu 1102 ani `outcome` innego niż `ok`, mimo skoków do 52 ms.
+
 ## Decision
 
-(Do wypełnienia w fazie 2.)
+**Decyzja człowieka (2026-12-05, bramka fazy 2): bez zmian w kodzie.**
+
+| Trasa | Mediana na ciepło | Powyżej progu? | Decyzja |
+|---|---|---|---|
+| `/` | 3 ms | nie | bez zmian |
+| `/auth/signin` | 5 ms (baseline), 4,5 ms (uzupełnienie) | nie, ale skoki 28–52 ms w 7 z 31 żądań | bez zmian w kodzie; obserwacja 1102 w logach |
+| `/auth/signup` | 6 ms (uzupełnienie) | nie, skoki 12–52 ms w 5 z 20 żądań | bez zmian w kodzie; obserwacja 1102 w logach |
+| `/dashboard` | 4,5 ms | nie | bez zmian |
+| `/dashboard/flashcards` | 4 ms | nie | bez zmian |
+| `/dashboard/review` | 4 ms | nie | bez zmian |
+| `POST /api/flashcards/generate` | 2 ms | nie | bez zmian |
+| `POST /api/flashcards` | 3 ms | nie | bez zmian |
+
+- **Uzasadnienie:** kryterium planu (mediana ≤ 10 ms na ciepło per trasa) jest spełnione na wszystkich trasach; w 114 zarejestrowanych żądaniach nie było błędu 1102; przyczyna skoków na stronach z wyspą React (`client:load`) jest nieustalona, więc żadna poprawka (kandydaci A, B, C z planu) nie jest poparta dowodem.
+- **Odrzucone/odłożone:** kandydat A (`getUser()` tylko na trasach chronionych) — zysk ok. 1 ms według researchu, a `/dashboard` z `getUser()` ma niższą medianę niż anonimowy `/auth/signin`; kandydat B (pominięcie SSR wysp React na `/auth/signin` i `/auth/signup`) — rozważony na bramce i **odrzucony przez człowieka**; kandydat C (leniwe ładowanie modułów) — brak dowodu, że ładowanie modułów jest przyczyną.
+- **Plan Paid:** poza zakresem tego changu, bez decyzji.
+- **Ryzyko do obserwacji:** skoki do 52 ms w ok. 23–25% żądań stron z formularzem mogą przy wzroście ruchu przejść w 1102 (limit 10 ms CPU, plan Free). Wyzwalacz powrotu do tematu: pierwszy 1102 w logach (`wrangler tail --status error` lub panel Cloudflare, retencja logów na Free: 3 dni).
+- **Bramki repozytorium (kod bez zmian, uruchomione dla potwierdzenia stanu wyjściowego):** `npx astro check` 0 błędów; `npm run lint` bez błędów; `npm run check:ui` OK; `npm run test:report-error` przechodzi; `npm run build` przechodzi; `npx wrangler deploy --dry-run` przechodzi. `npm run test:integration` **nie uruchomiono poprawnie**: wymaga lokalnego Supabase i aplikacji na `http://localhost:4321` (`tests/integration/global-setup.ts`), których tu nie uruchomiono.
 
 ## After
 
