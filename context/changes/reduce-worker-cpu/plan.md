@@ -254,11 +254,11 @@ Brak migracji Supabase. Rollback wersji Workera jest przećwiczony (`deploy-plan
 
 #### Automated
 
-- [x] 3.1 Sekcja After zawiera wiersze dla wszystkich tras z Baseline
-- [x] 3.2 Mediana na ciepło ≤ 10 ms dla każdej trasy albo wpis o decyzji człowieka w Decision
-- [x] 3.3 Wszystkie żądania pomiaru końcowego mają outcome ok
+- [x] 3.1 Sekcja After zawiera wiersze dla wszystkich tras z Baseline — 13bb5c1
+- [x] 3.2 Mediana na ciepło ≤ 10 ms dla każdej trasy albo wpis o decyzji człowieka w Decision — 13bb5c1
+- [x] 3.3 Wszystkie żądania pomiaru końcowego mają outcome ok — 13bb5c1
 
 #### Manual
 
-- [x] 3.4 Człowiek wdrożył wersję (jeśli faza 2 zmieniła kod) i przeszedł procedurę pomiaru
-- [x] 3.5 Człowiek zaakceptował wpis w deploy-plan.md
+- [x] 3.4 Człowiek wdrożył wersję (jeśli faza 2 zmieniła kod) i przeszedł procedurę pomiaru — 13bb5c1
+- [x] 3.5 Człowiek zaakceptował wpis w deploy-plan.md — 13bb5c1
