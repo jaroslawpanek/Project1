@@ -178,6 +178,8 @@ Zmierzyć ponownie tą samą procedurą po wdrożeniu (wykonuje człowiek), por�
 - Człowiek wdrożył wersję (jeśli faza 2 zmieniła kod) i przeszedł procedurę pomiaru
 - Człowiek zaakceptował wpis w `deploy-plan.md`
 
+**Note (2026-12-05):** faza 2 nie zmieniła kodu, więc nic nie wdrożono, a wiersz 3.4 jest N/A (zaakceptowane przez człowieka); pomiar końcowy pokrywa się z bazowym (ta sama wersja `ade3c1ec`).
+
 **Implementation Note**: After completing this phase and all automated verification passes, pause here for manual confirmation from the human that the manual testing was successful before proceeding to the next phase. Phase blocks use plain bullets — the corresponding `- [ ]` checkboxes for these items live in the `## Progress` section at the bottom of the plan.
 
 ---
@@ -234,29 +236,29 @@ Brak migracji Supabase. Rollback wersji Workera jest przećwiczony (`deploy-plan
 
 #### Automated
 
-- [x] 2.1 Sekcja Decision zawiera decyzję dla każdej trasy powyżej progu albo wpis o braku takich tras
-- [x] 2.2 Typy przechodzą: npx astro check
-- [x] 2.3 Lint przechodzi poza istniejącymi błędami CRLF: npm run lint
-- [x] 2.4 Kontrola UI przechodzi: npm run check:ui
-- [x] 2.5 Testy przechodzą: npm run test:report-error i npm run test:integration
-- [x] 2.6 Build przechodzi: npm run build
-- [x] 2.7 Dry-run paczki przechodzi: npx wrangler deploy --dry-run
+- [x] 2.1 Sekcja Decision zawiera decyzję dla każdej trasy powyżej progu albo wpis o braku takich tras — 4f495a4
+- [x] 2.2 Typy przechodzą: npx astro check — 4f495a4
+- [x] 2.3 Lint przechodzi poza istniejącymi błędami CRLF: npm run lint — 4f495a4
+- [x] 2.4 Kontrola UI przechodzi: npm run check:ui — 4f495a4
+- [x] 2.5 Testy przechodzą: npm run test:report-error i npm run test:integration — 4f495a4
+- [x] 2.6 Build przechodzi: npm run build — 4f495a4
+- [x] 2.7 Dry-run paczki przechodzi: npx wrangler deploy --dry-run — 4f495a4
 
 #### Manual
 
-- [x] 2.8 Człowiek zatwierdził wybór kandydatów lub brak zmian na bramce
-- [x] 2.9 Lokalnie logowanie, dashboard, generowanie, lista i powtórki działają, a npm run smoke przechodzi
-- [x] 2.10 Jeśli kandydat B: widok trasy w stanach default, loading i error sprawdzony wizualnie
+- [x] 2.8 Człowiek zatwierdził wybór kandydatów lub brak zmian na bramce — 4f495a4
+- [x] 2.9 Lokalnie logowanie, dashboard, generowanie, lista i powtórki działają, a npm run smoke przechodzi — 4f495a4
+- [x] 2.10 Jeśli kandydat B: widok trasy w stanach default, loading i error sprawdzony wizualnie — 4f495a4
 
 ### Phase 3: Pomiar końcowy i zamknięcie
 
 #### Automated
 
-- [ ] 3.1 Sekcja After zawiera wiersze dla wszystkich tras z Baseline
-- [ ] 3.2 Mediana na ciepło ≤ 10 ms dla każdej trasy albo wpis o decyzji człowieka w Decision
-- [ ] 3.3 Wszystkie żądania pomiaru końcowego mają outcome ok
+- [x] 3.1 Sekcja After zawiera wiersze dla wszystkich tras z Baseline
+- [x] 3.2 Mediana na ciepło ≤ 10 ms dla każdej trasy albo wpis o decyzji człowieka w Decision
+- [x] 3.3 Wszystkie żądania pomiaru końcowego mają outcome ok
 
 #### Manual
 
-- [ ] 3.4 Człowiek wdrożył wersję (jeśli faza 2 zmieniła kod) i przeszedł procedurę pomiaru
-- [ ] 3.5 Człowiek zaakceptował wpis w deploy-plan.md
+- [x] 3.4 Człowiek wdrożył wersję (jeśli faza 2 zmieniła kod) i przeszedł procedurę pomiaru
+- [x] 3.5 Człowiek zaakceptował wpis w deploy-plan.md

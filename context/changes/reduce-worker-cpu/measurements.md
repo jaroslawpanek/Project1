@@ -75,4 +75,19 @@ Wnioski ograniczone do tej próby (anonimowo, jeden klient, jeden punkt obecnoś
 
 ## After
 
-(Do wypełnienia w fazie 3.)
+Faza 2 zakończyła się decyzją „bez zmian w kodzie” (patrz `Decision`), więc po fazie 1 nic nie zostało wdrożone: aktywna wersja nadal `ade3c1ec-5028-4696-bb99-bf673a2a465f` (`wrangler deployments status`, 2026-12-05). Zgodnie z planem (Faza 3, pkt 1) pomiar końcowy pokrywa się z bazowym i **nie wymagał ponownego wdrożenia ani ponownych żądań**: liczby poniżej są tymi samymi zarejestrowanymi żądaniami z sekcji `Baseline` i `Supplement`, na tej samej wersji i tą samą metodą.
+
+| Trasa | Metoda | N | Mediana na ciepło (ms) | Maks. (ms) | Żądań > 10 ms | Kryterium ≤ 10 ms |
+|---|---|---|---|---|---|---|
+| `/` | GET | 13 | 3 | 13 | 1 | spełnione |
+| `/auth/signin` | GET | 31 (11 baseline + 20 supplement) | 5 (11) / 4,5 (20) | 52 | 7 | spełnione |
+| `/auth/signup` | GET | 20 (supplement; poza procedurą bazową) | 6 | 52 | 5 | spełnione |
+| `/dashboard` | GET | 12 | 4,5 | 10 | 0 | spełnione |
+| `/dashboard/flashcards` | GET | 14 | 4 | 12 | 1 | spełnione |
+| `/dashboard/review` | GET | 11 | 4 | 8 | 0 | spełnione |
+| `/api/flashcards/generate` | POST | 5 | 2 | 8 | 0 | spełnione |
+| `/api/flashcards` | POST | 5 | 3 | 4 | 0 | spełnione |
+
+- Wszystkie 114 zarejestrowanych żądań miały `outcome: ok`; brak błędów 1102.
+- **Wynik:** mediana CPU na ciepło ≤ 10 ms na każdej z 7 tras procedury (i na `/auth/signup`). Zimne starty: jedna próbka po bezczynności (4 ms), więc bez wniosków o zimnych startach.
+- **Nierozwiązane ryzyko:** skoki 21–52 ms w ok. 23–25% żądań stron z wyspą React (`/auth/signin`, `/auth/signup`) przy planie Free (limit 10 ms). Brak 1102 w tej próbie nie dowodzi, że nie wystąpią przy większym ruchu.
