@@ -1,10 +1,10 @@
 ---
 change_id: reduce-worker-cpu
 title: Reduce Worker CPU usage on the Cloudflare Free plan
-status: implemented
+status: archived
 created: 2026-12-05
 updated: 2026-12-05
-archived_at: null
+archived_at: 2026-12-05T19:45:39Z
 ---
 
 ## Notes
