@@ -1,7 +1,7 @@
 ---
 change_id: error-reporting-helper
 title: Shared error-reporting helper for server boundaries
-status: planned
+status: implementing
 created: 2026-12-05
 updated: 2026-12-05
 archived_at: null

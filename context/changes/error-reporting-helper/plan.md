@@ -220,12 +220,12 @@ None. No schema, config or dependency changes. Rollback is a plain revert.
 
 #### Automated
 
-- [ ] 1.1 Helper unit tests pass: `npm run test:report-error`
-- [ ] 1.2 Linting passes: `npm run lint`
+- [x] 1.1 Helper unit tests pass: `npm run test:report-error`
+- [x] 1.2 Linting passes: `npm run lint`
 
 #### Manual
 
-- [ ] 1.3 Reading `src/lib/report-error.ts` shows no runtime imports and no property of the error object other than `name`, `code`, `status`, `message` being copied
+- [x] 1.3 Reading `src/lib/report-error.ts` shows no runtime imports and no property of the error object other than `name`, `code`, `status`, `message` being copied
 
 ### Phase 2: API routes
 
