@@ -289,11 +289,11 @@ Brak. Wycofanie: usunąć wymagany status z ochrony gałęzi, potem `review.yml`
 
 #### Automated
 
-- [ ] 4.1 Zadanie `code-reviewer` w CI jest zielone na `main`
+- [x] 4.1 Zadanie `code-reviewer` w CI jest zielone na `main` — c6aebcd
 
 #### Manual
 
-- [ ] 4.2 Poprawny próbny PR dostaje komentarz, `ai-cr:passed` i status `success`
-- [ ] 4.3 PR z wadą dostaje `ai-cr:failed`, status `failure` i merge jest zablokowany
-- [ ] 4.4 `ai-cr:review` powtarza przegląd, a inna etykieta nie zmienia statusu i nie anuluje trwającego
-- [ ] 4.5 Bez werdyktu (np. diff ponad limit) status to `error` i merge jest zablokowany
+- [x] 4.2 Poprawny próbny PR dostaje komentarz, `ai-cr:passed` i status `success` — c6aebcd
+- [x] 4.3 PR z wadą dostaje `ai-cr:failed`, status `failure` i merge jest zablokowany — c6aebcd
+- [x] 4.4 `ai-cr:review` powtarza przegląd, a inna etykieta nie zmienia statusu i nie anuluje trwającego — c6aebcd
+- [x] 4.5 Bez werdyktu (np. diff ponad limit) status to `error` i merge jest zablokowany — c6aebcd
