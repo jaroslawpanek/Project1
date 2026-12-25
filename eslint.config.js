@@ -81,6 +81,8 @@ export default defineConfig(
   includeIgnoreFile(gitignorePath),
   // 10x CLI skills (scripts, prompts) are tooling, not app code, and are not part of tsconfig.
   { ignores: [".claude/**"] },
+  // Standalone packages have their own dependencies and tsconfig.
+  { ignores: ["packages/**"] },
   baseConfig,
   reactConfig,
   eslintPluginAstro.configs["flat/recommended"],
