@@ -7,6 +7,7 @@ import { createReviewerAgent, createReviewModel } from "./agent.ts";
 import { SYSTEM_PROMPT } from "./prompts.ts";
 import type { Review } from "./review-schema.ts";
 import { MAX_DIFF_CHARS, reviewDiff } from "./review.ts";
+import type { ReviewInput } from "./review.ts";
 
 const DIFF = "diff --git a/a.ts b/a.ts\n+export const a = 1;\n";
 
@@ -39,10 +40,26 @@ function mockModel(text: string = JSON.stringify(REVIEW)) {
   });
 }
 
+async function userPrompt(input: ReviewInput) {
+  const model = mockModel();
+  await reviewDiff(createReviewerAgent({ model }), input);
+  const user = model.doGenerateCalls[0]?.prompt[1];
+  assert.ok(user?.role === "user");
+  const [part] = user.content;
+  assert.ok(part?.type === "text");
+  return part.text;
+}
+
+function boundaryOf(prompt: string) {
+  const id = prompt.match(/<diff-([0-9a-f-]{36})>/)?.[1];
+  assert.ok(id);
+  return id;
+}
+
 test("poprawna odpowiedź JSON daje werdykt, tokeny i koszt z OpenRouter", async () => {
   const agent = createReviewerAgent({ model: mockModel() });
 
-  const result = await reviewDiff(agent, DIFF);
+  const result = await reviewDiff(agent, { diff: DIFF });
 
   assert.deepEqual(result, {
     review: REVIEW,
@@ -55,7 +72,7 @@ test("poprawna odpowiedź JSON daje werdykt, tokeny i koszt z OpenRouter", async
 test("model dostaje domyślny prompt, diff, limit tokenów i format JSON", async () => {
   const model = mockModel();
 
-  await reviewDiff(createReviewerAgent({ model }), DIFF);
+  await reviewDiff(createReviewerAgent({ model }), { diff: DIFF });
 
   assert.equal(model.doGenerateCalls.length, 1);
   const [call] = model.doGenerateCalls;
@@ -68,17 +85,55 @@ test("model dostaje domyślny prompt, diff, limit tokenów i format JSON", async
   assert.equal(user.content.length, 1);
   const [part] = user.content;
   assert.ok(part?.type === "text");
-  assert.equal(part.text, DIFF);
+  const id = boundaryOf(part.text);
+  assert.equal(part.text, `<diff-${id}>\n${DIFF}\n</diff-${id}>`);
   assert.equal(call.maxOutputTokens, 4000);
   assert.ok(call.responseFormat?.type === "json");
   assert.deepEqual(Object.keys(call.responseFormat.schema?.properties ?? {}), Object.keys(REVIEW));
+});
+
+test("tytuł i opis trafiają do osobnych sekcji przed diffem", async () => {
+  const prompt = await userPrompt({ diff: DIFF, title: "Dodaj a", body: "Nowa stała." });
+
+  const id = boundaryOf(prompt);
+  assert.equal(
+    prompt,
+    [
+      `<pr-title-${id}>\nDodaj a\n</pr-title-${id}>`,
+      `<pr-description-${id}>\nNowa stała.\n</pr-description-${id}>`,
+      `<diff-${id}>\n${DIFF}\n</diff-${id}>`,
+    ].join("\n\n"),
+  );
+});
+
+test("pusty tytuł i opis nie tworzą sekcji", async () => {
+  for (const extra of [{}, { title: "", body: "" }, { title: "  ", body: "\n" }]) {
+    const prompt = await userPrompt({ diff: DIFF, ...extra });
+
+    assert.doesNotMatch(prompt, /pr-title|pr-description/);
+  }
+});
+
+test("tytuł i opis są przycinane z dopiskiem", async () => {
+  const atLimit = await userPrompt({ diff: DIFF, title: "t".repeat(300), body: "b".repeat(4000) });
+  assert.doesNotMatch(atLimit, /przycięto/);
+
+  const over = await userPrompt({ diff: DIFF, title: "t".repeat(301), body: "b".repeat(4001) });
+  assert.ok(over.includes(`\n${"t".repeat(300)}\n[przycięto do 300 znaków]\n`));
+  assert.ok(over.includes(`\n${"b".repeat(4000)}\n[przycięto do 4000 znaków]\n`));
+});
+
+test("identyfikator granicy jest inny przy każdym wywołaniu", async () => {
+  const ids = [await userPrompt({ diff: DIFF }), await userPrompt({ diff: DIFF })].map(boundaryOf);
+
+  assert.notEqual(ids[0], ids[1]);
 });
 
 test("nadpisane instructions trafiają do modelu", async () => {
   const model = mockModel();
   const instructions = "Inny prompt recenzenta.";
 
-  await reviewDiff(createReviewerAgent({ model, instructions }), DIFF);
+  await reviewDiff(createReviewerAgent({ model, instructions }), { diff: DIFF });
 
   const system = model.doGenerateCalls[0]?.prompt[0];
   assert.ok(system?.role === "system");
@@ -89,8 +144,8 @@ test("pusty diff rzuca błąd przed wywołaniem modelu", async () => {
   const model = mockModel();
   const agent = createReviewerAgent({ model });
 
-  await assert.rejects(reviewDiff(agent, ""), /Pusty diff/);
-  await assert.rejects(reviewDiff(agent, " \n\t "), /Pusty diff/);
+  await assert.rejects(reviewDiff(agent, { diff: "" }), /Pusty diff/);
+  await assert.rejects(reviewDiff(agent, { diff: " \n\t ", title: "Tytuł", body: "Opis" }), /Pusty diff/);
 
   assert.equal(model.doGenerateCalls.length, 0);
 });
@@ -98,7 +153,7 @@ test("pusty diff rzuca błąd przed wywołaniem modelu", async () => {
 test("odpowiedź niezgodna ze schematem kończy się błędem", async () => {
   const agent = createReviewerAgent({ model: mockModel(JSON.stringify({ ...REVIEW, verdict: "maybe" })) });
 
-  await assert.rejects(reviewDiff(agent, DIFF), (error) => NoObjectGeneratedError.isInstance(error));
+  await assert.rejects(reviewDiff(agent, { diff: DIFF }), (error) => NoObjectGeneratedError.isInstance(error));
 });
 
 for (const [name, text] of [
@@ -120,7 +175,7 @@ for (const [name, text] of [
     });
     const reported: unknown[] = [];
 
-    await assert.rejects(reviewDiff(createReviewerAgent({ model }), DIFF, (usage) => reported.push(usage)));
+    await assert.rejects(reviewDiff(createReviewerAgent({ model }), { diff: DIFF }, (usage) => reported.push(usage)));
 
     assert.deepEqual(reported, [{ inputTokens: 10, outputTokens: 4000, openrouter: OPENROUTER_USAGE }]);
   });
@@ -131,7 +186,7 @@ test("ocena spoza całkowitego zakresu 1-10 kończy się błędem", async () => 
     const text = JSON.stringify({ ...REVIEW, complexity: value });
     const agent = createReviewerAgent({ model: mockModel(text) });
 
-    await assert.rejects(reviewDiff(agent, DIFF), (error) => NoObjectGeneratedError.isInstance(error), `${value}`);
+    await assert.rejects(reviewDiff(agent, { diff: DIFF }), (error) => NoObjectGeneratedError.isInstance(error), `${value}`);
   }
 });
 
@@ -139,10 +194,10 @@ test("za duży diff rzuca błąd przed wywołaniem modelu", async () => {
   const model = mockModel();
   const agent = createReviewerAgent({ model });
 
-  await assert.rejects(reviewDiff(agent, "a".repeat(MAX_DIFF_CHARS + 1)), /Diff za duży/);
+  await assert.rejects(reviewDiff(agent, { diff: "a".repeat(MAX_DIFF_CHARS + 1) }), /Diff za duży/);
   assert.equal(model.doGenerateCalls.length, 0);
 
-  await reviewDiff(agent, "a".repeat(MAX_DIFF_CHARS));
+  await reviewDiff(agent, { diff: "a".repeat(MAX_DIFF_CHARS), body: "Opis" });
   assert.equal(model.doGenerateCalls.length, 1);
   assert.ok(model.doGenerateCalls[0]?.abortSignal);
 });

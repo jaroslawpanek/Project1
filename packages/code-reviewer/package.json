@@ -9,7 +9,7 @@
   "scripts": {
     "review": "tsx --env-file-if-exists=.env src/index.ts",
     "typecheck": "tsc",
-    "test": "tsx --test src/review.test.ts"
+    "test": "tsx --test src/*.test.ts"
   },
   "dependencies": {
     "@openrouter/ai-sdk-provider": "^3.1.0",

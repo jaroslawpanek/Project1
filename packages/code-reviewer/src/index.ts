@@ -1,4 +1,4 @@
-// Punkt wejścia recenzenta: diff na stdin, werdykt JSON na stdout, zużycie i koszt na stderr.
+// Punkt wejścia recenzenta: diff na stdin, tytuł i opis PR z PR_TITLE i PR_BODY, werdykt JSON na stdout, zużycie i koszt na stderr.
 import { text } from "node:stream/consumers";
 import { APICallError, RetryError } from "ai";
 import { createReviewerAgent, createReviewModel, DEFAULT_MODEL } from "./agent.ts";
@@ -19,8 +19,10 @@ if (!diff.trim()) {
 const modelId = process.env.REVIEW_MODEL || DEFAULT_MODEL;
 const agent = createReviewerAgent({ model: createReviewModel(apiKey, modelId) });
 try {
-  const { review } = await reviewDiff(agent, diff, (usage) =>
-    console.error(JSON.stringify({ model: modelId, ...usage })),
+  const { review } = await reviewDiff(
+    agent,
+    { diff, title: process.env.PR_TITLE, body: process.env.PR_BODY },
+    (usage) => console.error(JSON.stringify({ model: modelId, ...usage })),
   );
   console.log(JSON.stringify(review, null, 2));
 } catch (error) {
