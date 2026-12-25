@@ -226,7 +226,7 @@ Add the `ai-cr:review` label to run the review again, for example after editing 
 What a maintainer has to set up:
 
 - the `OPENROUTER_API_KEY` repository secret (use a key with a credit limit);
-- branch protection on `main` requiring the `ai-cr` status, after the first successful run and without enforcing it for administrators.
+- branch protection on `main` requiring the `ai-cr` status with GitHub Actions as its expected source (otherwise anyone with write access can post `success` through the API), after the first successful run and without enforcing it for administrators.
 
 Exceptions, merged by an administrator:
 

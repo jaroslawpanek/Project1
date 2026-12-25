@@ -79,6 +79,15 @@ test("encje nie odtwarzają wzmianek ani znaczników", () => {
   assert.ok(comment.includes("a && b"));
 });
 
+test("linki i odwołania do issue nie są aktywne", () => {
+  const comment = render(
+    "[a](https://evil.test) [b](//evil.test) [c][r]\n\n[r]: //evil.test\nhttp://evil.test WWW.evil.test #1 o/r#2 GH-3",
+  );
+  const summary = comment.slice(comment.indexOf("[a]"));
+
+  assert.doesNotMatch(summary, /\]\(|\]:|:\/\/|www\.(?!\u200B)|#\d|GH-\d/i);
+});
+
 test("uruchomienie z pliku wypisuje komentarz", (t) => {
   const dir = mkdtempSync(join(tmpdir(), "comment-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

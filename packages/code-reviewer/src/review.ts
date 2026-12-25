@@ -20,8 +20,7 @@ function truncate(text: string, limit: number) {
 // Losowy identyfikator: treść PR-a nie może podrobić granicy sekcji.
 function buildPrompt({ diff, title, body }: ReviewInput) {
   const boundary = randomUUID();
-  const section = (name: string, content: string) =>
-    `<${name}-${boundary}>\n${content}\n</${name}-${boundary}>`;
+  const section = (name: string, content: string) => `<${name}-${boundary}>\n${content}\n</${name}-${boundary}>`;
 
   return [
     title?.trim() && section("pr-title", truncate(title, MAX_TITLE_CHARS)),

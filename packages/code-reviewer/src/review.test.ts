@@ -186,7 +186,11 @@ test("ocena spoza całkowitego zakresu 1-10 kończy się błędem", async () => 
     const text = JSON.stringify({ ...REVIEW, complexity: value });
     const agent = createReviewerAgent({ model: mockModel(text) });
 
-    await assert.rejects(reviewDiff(agent, { diff: DIFF }), (error) => NoObjectGeneratedError.isInstance(error), `${value}`);
+    await assert.rejects(
+      reviewDiff(agent, { diff: DIFF }),
+      (error) => NoObjectGeneratedError.isInstance(error),
+      `${value}`,
+    );
   }
 });
 

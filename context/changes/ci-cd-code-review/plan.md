@@ -280,10 +280,10 @@ Brak. Wycofanie: usunąć wymagany status z ochrony gałęzi, potem `review.yml`
 
 #### Automated
 
-- [x] 3.1 YAML poprawny i sformatowany: `npx prettier --check .github`
-- [x] 3.2 Akcje zewnętrzne w nowych plikach i nowym zadaniu CI przypięte do pełnego SHA
-- [x] 3.3 Polecenie diffa sprawdzone lokalnie: lockfile pominięty, a przy zmianie samego lockfile pełny diff
-- [x] 3.4 `npm ci --omit=dev --ignore-scripts` w czystej kopii pakietu i start `node src/index.ts` bez klucza kończą się czytelnym błędem
+- [x] 3.1 YAML poprawny i sformatowany: `npx prettier --check .github` — aa1f39b
+- [x] 3.2 Akcje zewnętrzne w nowych plikach i nowym zadaniu CI przypięte do pełnego SHA — aa1f39b
+- [x] 3.3 Polecenie diffa sprawdzone lokalnie: lockfile pominięty, a przy zmianie samego lockfile pełny diff — aa1f39b
+- [x] 3.4 `npm ci --omit=dev --ignore-scripts` w czystej kopii pakietu i start `node src/index.ts` bez klucza kończą się czytelnym błędem — aa1f39b
 
 ### Phase 4: Uruchomienie na GitHubie
 

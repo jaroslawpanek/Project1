@@ -26,6 +26,7 @@ jobs:
   review:
     if: github.event.action != 'labeled' || github.event.label.name == 'ai-cr:review'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     # GH_TOKEN tylko w krokach, które wołają gh: recenzent i npm ci go nie dostają.
     env:
       GH_REPO: ${{ github.repository }}
@@ -65,7 +66,8 @@ jobs:
           gh label create ai-cr:passed --color 0E8A16 --force
           gh label create ai-cr:failed --color B60205 --force
           gh label create ai-cr:review --color 1D76DB --force
-          gh pr edit "$PR" --remove-label ai-cr:review || true
+          # Także stary werdykt: etykieta nie może przeczyć statusowi `pending`.
+          gh pr edit "$PR" --remove-label ai-cr:review --remove-label ai-cr:passed --remove-label ai-cr:failed || true
 
       # Gałąź bazowa: recenzent i akcja pochodzą z niej, nie z PR-a.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -80,11 +82,24 @@ jobs:
 
       - name: Compute diff
         run: |
+          # --text: inaczej bajt NUL albo `-diff` w .gitattributes chowa kod za „Binary files differ”.
           diff_file="$RUNNER_TEMP/pr.diff"
-          git diff "$BASE_SHA...$HEAD_SHA" -- . ':(exclude,glob)**/package-lock.json' > "$diff_file"
+          git diff --text "$BASE_SHA...$HEAD_SHA" -- . ':(exclude,glob)**/package-lock.json' > "$diff_file"
           if [ ! -s "$diff_file" ]; then
-            git diff "$BASE_SHA...$HEAD_SHA" > "$diff_file"
+            git diff --text "$BASE_SHA...$HEAD_SHA" > "$diff_file"
           fi
+
+      # Zmienna środowiskowa ma limit 128 KiB, więc długi opis przycinamy przed akcją
+      # (o znak za limit recenzenta, żeby ten dopisał informację o przycięciu).
+      - name: Truncate description
+        id: pr
+        run: |
+          delimiter="EOF_$(openssl rand -hex 16)"
+          {
+            echo "body<<$delimiter"
+            jq -r '.pull_request.body // "" | .[0:4001]' "$GITHUB_EVENT_PATH"
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Review
         id: review
@@ -92,7 +107,7 @@ jobs:
         with:
           api-key: ${{ secrets.OPENROUTER_API_KEY }}
           pr-title: ${{ github.event.pull_request.title }}
-          pr-body: ${{ github.event.pull_request.body }}
+          pr-body: ${{ steps.pr.outputs.body }}
           diff-file: ${{ runner.temp }}/pr.diff
 
       - name: Comment and label
@@ -102,10 +117,10 @@ jobs:
           VERDICT: ${{ steps.review.outputs.verdict }}
           REVIEW_FILE: ${{ steps.review.outputs.review-file }}
         run: |
+          if [ "$VERDICT" = pass ]; then label=ai-cr:passed; else label=ai-cr:failed; fi
+          gh pr edit "$PR" --add-label "$label"
           node packages/code-reviewer/src/comment.ts "$REVIEW_FILE" > "$RUNNER_TEMP/comment.md"
           gh pr comment "$PR" --body-file "$RUNNER_TEMP/comment.md"
-          if [ "$VERDICT" = pass ]; then add=ai-cr:passed; drop=ai-cr:failed; else add=ai-cr:failed; drop=ai-cr:passed; fi
-          gh pr edit "$PR" --add-label "$add" --remove-label "$drop"
 
       # `success` wyłącznie dla werdyktu `pass`.
       - name: Report status and gate

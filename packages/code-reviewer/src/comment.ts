@@ -27,6 +27,13 @@ function sanitize(markdown: string) {
       .replaceAll("![", `!${ZWSP}[`)
       // Wzmianki o osobach i zespołach.
       .replaceAll("@", `@${ZWSP}`)
+      // Linki: inline i referencyjne (także bez protokołu), gołe adresy i www.
+      .replaceAll("](", `]${ZWSP}(`)
+      .replaceAll("]:", `]${ZWSP}:`)
+      .replaceAll("://", `:${ZWSP}//`)
+      .replace(/www\./gi, `$&${ZWSP}`)
+      // Odwołania #1, owner/repo#1 i GH-1.
+      .replace(/#(?=\d)|\bGH-(?=\d)/gi, `$&${ZWSP}`)
   );
 }
 
