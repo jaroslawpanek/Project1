@@ -270,20 +270,20 @@ Brak. Wycofanie: usunąć wymagany status z ochrony gałęzi, potem `review.yml`
 
 #### Automated
 
-- [x] 2.1 Typecheck i testy nadal przechodzą w `packages/code-reviewer`
+- [x] 2.1 Typecheck i testy nadal przechodzą w `packages/code-reviewer` — e1a4cb7
 
 #### Manual
 
-- [x] 2.2 `npm run eval` (płatne wywołania, klucz w `.env`) daje cztery oczekiwane werdykty
+- [x] 2.2 `npm run eval` (płatne wywołania, klucz w `.env`) daje cztery oczekiwane werdykty — e1a4cb7
 
 ### Phase 3: GitHub Actions
 
 #### Automated
 
-- [ ] 3.1 YAML poprawny i sformatowany: `npx prettier --check .github`
-- [ ] 3.2 Akcje zewnętrzne w nowych plikach i nowym zadaniu CI przypięte do pełnego SHA
-- [ ] 3.3 Polecenie diffa sprawdzone lokalnie: lockfile pominięty, a przy zmianie samego lockfile pełny diff
-- [ ] 3.4 `npm ci --omit=dev --ignore-scripts` w czystej kopii pakietu i start `node src/index.ts` bez klucza kończą się czytelnym błędem
+- [x] 3.1 YAML poprawny i sformatowany: `npx prettier --check .github`
+- [x] 3.2 Akcje zewnętrzne w nowych plikach i nowym zadaniu CI przypięte do pełnego SHA
+- [x] 3.3 Polecenie diffa sprawdzone lokalnie: lockfile pominięty, a przy zmianie samego lockfile pełny diff
+- [x] 3.4 `npm ci --omit=dev --ignore-scripts` w czystej kopii pakietu i start `node src/index.ts` bez klucza kończą się czytelnym błędem
 
 ### Phase 4: Uruchomienie na GitHubie
 

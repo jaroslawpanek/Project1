@@ -1,0 +1,128 @@
+# Przegląd AI każdego PR-a do main. Bramką jest status commita `ai-cr`, nie nazwa zadania:
+# pominięte zadanie raportuje „Success”. Etykieta `ai-cr:review` powtarza przegląd.
+name: AI Code Review
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write # etykiety są w API issues
+  statuses: write
+
+# Przebieg z obcą etykietą dostaje własną grupę, żeby nie anulował trwającego przeglądu.
+concurrency:
+  group: ai-review-${{ github.event.pull_request.number }}-${{ github.event.action == 'labeled' && github.event.label.name != 'ai-cr:review' && github.run_id || 'main' }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  review:
+    if: github.event.action != 'labeled' || github.event.label.name == 'ai-cr:review'
+    runs-on: ubuntu-latest
+    # GH_TOKEN tylko w krokach, które wołają gh: recenzent i npm ci go nie dostają.
+    env:
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      # Nie zapisuje niczego: bez statusu `ai-cr` merge pozostaje zablokowany.
+      - name: Guard
+        id: guard
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          if [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+            echo "::error::PR z forka nie dostaje sekretów, więc przegląd AI się nie odbywa. Merge wymaga administratora."
+            exit 1
+          fi
+          if [ "$AUTHOR" = "dependabot[bot]" ]; then
+            echo "::error::PR od Dependabota nie dostaje sekretów, więc przegląd AI się nie odbywa. Merge wymaga administratora."
+            exit 1
+          fi
+
+      # Przed przeglądem: kasuje stare `success` na tym samym commicie.
+      - name: Mark status pending
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
+            -f state=pending -f context=ai-cr -f description="Przegląd AI w toku" -f target_url="$RUN_URL"
+
+      - name: Prepare labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create ai-cr:passed --color 0E8A16 --force
+          gh label create ai-cr:failed --color B60205 --force
+          gh label create ai-cr:review --color 1D76DB --force
+          gh pr edit "$PR" --remove-label ai-cr:review || true
+
+      # Gałąź bazowa: recenzent i akcja pochodzą z niej, nie z PR-a.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Commit PR-a to tylko dane dla git diff; nie jest checkoutowany.
+      - name: Fetch pull request commits
+        run: git fetch --no-tags origin "refs/pull/$PR/head"
+
+      - name: Compute diff
+        run: |
+          diff_file="$RUNNER_TEMP/pr.diff"
+          git diff "$BASE_SHA...$HEAD_SHA" -- . ':(exclude,glob)**/package-lock.json' > "$diff_file"
+          if [ ! -s "$diff_file" ]; then
+            git diff "$BASE_SHA...$HEAD_SHA" > "$diff_file"
+          fi
+
+      - name: Review
+        id: review
+        uses: ./.github/actions/ai-reviewer
+        with:
+          api-key: ${{ secrets.OPENROUTER_API_KEY }}
+          pr-title: ${{ github.event.pull_request.title }}
+          pr-body: ${{ github.event.pull_request.body }}
+          diff-file: ${{ runner.temp }}/pr.diff
+
+      - name: Comment and label
+        if: ${{ !cancelled() && steps.review.outputs.verdict != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERDICT: ${{ steps.review.outputs.verdict }}
+          REVIEW_FILE: ${{ steps.review.outputs.review-file }}
+        run: |
+          node packages/code-reviewer/src/comment.ts "$REVIEW_FILE" > "$RUNNER_TEMP/comment.md"
+          gh pr comment "$PR" --body-file "$RUNNER_TEMP/comment.md"
+          if [ "$VERDICT" = pass ]; then add=ai-cr:passed; drop=ai-cr:failed; else add=ai-cr:failed; drop=ai-cr:passed; fi
+          gh pr edit "$PR" --add-label "$add" --remove-label "$drop"
+
+      # `success` wyłącznie dla werdyktu `pass`.
+      - name: Report status and gate
+        if: ${{ !cancelled() && steps.guard.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERDICT: ${{ steps.review.outputs.verdict }}
+        run: |
+          case "$VERDICT" in
+            pass) state=success; description="Werdykt AI: pass" ;;
+            fail) state=failure; description="Werdykt AI: fail" ;;
+            *) state=error; description="Brak werdyktu AI" ;;
+          esac
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
+            -f state="$state" -f context=ai-cr -f description="$description" -f target_url="$RUN_URL"
+          if [ "$state" = error ]; then
+            gh pr edit "$PR" --remove-label ai-cr:passed --remove-label ai-cr:failed ||
+              echo "::warning::Nie udało się zdjąć etykiet ai-cr."
+          fi
+          test "$VERDICT" = pass || { echo "AI review verdict: ${VERDICT:-missing}"; exit 1; }

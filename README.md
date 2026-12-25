@@ -202,10 +202,40 @@ BASE_URL=http://localhost:4321 npm run test:integration
 
 ## CI
 
-GitHub Actions runs two jobs on every push and PR to `master`:
+GitHub Actions runs three jobs on every push and PR to `main`:
 
+- **code-reviewer** — typecheck and tests of `packages/code-reviewer`. No secrets required.
 - **ci** — lint, `astro check` and build. Configure `SUPABASE_URL` and `SUPABASE_KEY` as repository secrets for the build step.
 - **smoke** — starts a local Supabase via the Supabase CLI, builds, serves the production preview on the Cloudflare runtime and runs `npm run smoke` and `npm run test:integration` against it. No secrets required.
+
+## AI code review
+
+`.github/workflows/review.yml` reviews every pull request to `main` with `packages/code-reviewer`. The reviewer's code is taken from the base branch; the pull request's commits are only read as a diff (without `package-lock.json`, unless nothing else changed).
+
+Each run posts a comment with the verdict, six scores and a summary, sets the `ai-cr:passed` or `ai-cr:failed` label and reports the `ai-cr` commit status:
+
+| Status    | Meaning                                                                  |
+| --------- | ------------------------------------------------------------------------ |
+| `pending` | Review in progress, or the run was cancelled                             |
+| `success` | Verdict `pass`                                                           |
+| `failure` | Verdict `fail`                                                           |
+| `error`   | No verdict (missing key, API error, diff over the limit); labels removed |
+
+Add the `ai-cr:review` label to run the review again, for example after editing only the title or description.
+
+What a maintainer has to set up:
+
+- the `OPENROUTER_API_KEY` repository secret (use a key with a credit limit);
+- branch protection on `main` requiring the `ai-cr` status, after the first successful run and without enforcing it for administrators.
+
+Exceptions, merged by an administrator:
+
+- pull requests from forks and from Dependabot are not reviewed and get no `ai-cr` status;
+- diffs over 200,000 characters are rejected. Skill syncs (`.claude/`) go in a separate pull request, which may exceed the limit.
+
+The pull request that introduces the reviewer cannot review itself, because the base branch has no action yet. The gate does not protect against someone with write access who edits `review.yml` in their own pull request.
+
+Cost: about 0.14 USD per attempt for the largest diff on the default model (an estimate); retries and re-runs add to it. Token usage is printed in the job log.
 
 ## License
 
