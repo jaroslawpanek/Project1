@@ -1,11 +1,7 @@
 // Punkt wejścia recenzenta: diff na stdin, werdykt JSON na stdout, zużycie i koszt na stderr.
 import { text } from "node:stream/consumers";
-import { createOpenRouter } from "@openrouter/ai-sdk-provider";
-import { generateText, Output } from "ai";
-import { REVIEW_SCHEMA, SYSTEM_PROMPT } from "./review-schema.ts";
-
-const DEFAULT_MODEL = "anthropic/claude-sonnet-5.6";
-const MAX_OUTPUT_TOKENS = 4000;
+import { createReviewerAgent, createReviewModel, DEFAULT_MODEL } from "./agent.ts";
+import { reviewDiff } from "./review.ts";
 
 const apiKey = process.env.OPENROUTER_API_KEY;
 if (!apiKey) {
@@ -19,23 +15,9 @@ if (!diff.trim()) {
   process.exit(1);
 }
 
-const openrouter = createOpenRouter({ apiKey });
 const modelId = process.env.REVIEW_MODEL || DEFAULT_MODEL;
+const agent = createReviewerAgent({ model: createReviewModel(apiKey, modelId) });
+const { review, ...usage } = await reviewDiff(agent, diff);
 
-const result = await generateText({
-  model: openrouter(modelId, { usage: { include: true } }),
-  instructions: SYSTEM_PROMPT,
-  prompt: diff,
-  output: Output.object({ schema: REVIEW_SCHEMA }),
-  maxOutputTokens: MAX_OUTPUT_TOKENS,
-});
-
-console.error(
-  JSON.stringify({
-    model: modelId,
-    inputTokens: result.usage.inputTokens,
-    outputTokens: result.usage.outputTokens,
-    openrouter: result.finalStep.providerMetadata?.openrouter?.usage,
-  }),
-);
-console.log(JSON.stringify(result.output, null, 2));
+console.error(JSON.stringify({ model: modelId, ...usage }));
+console.log(JSON.stringify(review, null, 2));
