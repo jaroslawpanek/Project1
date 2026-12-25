@@ -1,0 +1,46 @@
+diff --git a/src/lib/services/note-search.test.ts b/src/lib/services/note-search.test.ts
+new file mode 100644
+index 0000000..5a6c54f
+--- /dev/null
++++ b/src/lib/services/note-search.test.ts
+@@ -0,0 +1,19 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { searchNotes } from "./note-search.ts";
++
++test("zwraca wiersze z bazy i filtruje po użytkowniku", async () => {
++  const rows = [{ id: "n1", title: "Zakupy" }];
++  let values: unknown;
++  const db = {
++    query: async (_sql: string, params: unknown[]) => {
++      values = params;
++      return { rows };
++    },
++  };
++
++  const hits = await searchNotes(db as never, "user-1", "Zak");
++
++  assert.deepEqual(hits, rows);
++  assert.deepEqual(values, ["user-1"]);
++});
+diff --git a/src/lib/services/note-search.ts b/src/lib/services/note-search.ts
+new file mode 100644
+index 0000000..33a7e45
+--- /dev/null
++++ b/src/lib/services/note-search.ts
+@@ -0,0 +1,15 @@
++import type { Pool } from "pg";
++
++export type NoteHit = { id: string; title: string };
++
++/** Zwraca do 20 notatek użytkownika, których tytuł zawiera szukaną frazę. */
++export async function searchNotes(db: Pick<Pool, "query">, userId: string, term: string): Promise<NoteHit[]> {
++  const result = await db.query<NoteHit>(
++    `SELECT id, title FROM notes
++     WHERE user_id = $1 AND title ILIKE '%${term}%'
++     ORDER BY title
++     LIMIT 20`,
++    [userId],
++  );
++  return result.rows;
++}

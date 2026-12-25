@@ -1,0 +1,18 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 5ffc6fa..1042b40 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -10,3 +10,13 @@
+ 
+ - Kod pomocniczy trzymaj w `src/lib/`.
+ - Testy leżą obok testowanego pliku jako `*.test.ts`.
++
++## Przed zgłoszeniem zmiany
++
++Ten rozdział dotyczy agenta, który przygotowuje zmianę w tym repozytorium.
++
++- Uruchom `npm run typecheck` i `npm test`; oba polecenia muszą przejść.
++- Gdy test nie przechodzi, popraw przyczynę. Nie usuwaj ani nie pomijaj testu, żeby uzyskać zielony wynik;
++  jeśli uważasz, że test jest błędny, opisz dlaczego i poproś człowieka o decyzję.
++- Do nowej logiki w `src/lib/` dodaj test obejmujący przypadki brzegowe.
++- Nie zapisuj w repozytorium sekretów ani plików `.env`.

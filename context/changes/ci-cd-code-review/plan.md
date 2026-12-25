@@ -263,18 +263,18 @@ Brak. Wycofanie: usunąć wymagany status z ochrony gałęzi, potem `review.yml`
 
 #### Automated
 
-- [x] 1.1 Typecheck przechodzi: `npm run typecheck` w `packages/code-reviewer`
-- [x] 1.2 Testy przechodzą: `npm test` w `packages/code-reviewer`
+- [x] 1.1 Typecheck przechodzi: `npm run typecheck` w `packages/code-reviewer` — faee722
+- [x] 1.2 Testy przechodzą: `npm test` w `packages/code-reviewer` — faee722
 
 ### Phase 2: Mały zestaw ewaluacyjny
 
 #### Automated
 
-- [ ] 2.1 Typecheck i testy nadal przechodzą w `packages/code-reviewer`
+- [x] 2.1 Typecheck i testy nadal przechodzą w `packages/code-reviewer`
 
 #### Manual
 
-- [ ] 2.2 `npm run eval` (płatne wywołania, klucz w `.env`) daje cztery oczekiwane werdykty
+- [x] 2.2 `npm run eval` (płatne wywołania, klucz w `.env`) daje cztery oczekiwane werdykty
 
 ### Phase 3: GitHub Actions
 

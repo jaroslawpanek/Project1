@@ -1,0 +1,50 @@
+diff --git a/src/lib/format-duration.test.ts b/src/lib/format-duration.test.ts
+new file mode 100644
+index 0000000..43da2ab
+--- /dev/null
++++ b/src/lib/format-duration.test.ts
+@@ -0,0 +1,24 @@
++import assert from "node:assert/strict";
++import { test } from "node:test";
++import { formatDuration } from "./format-duration.ts";
++
++test("formatuje sekundy jako m:ss", () => {
++  const cases: [number, string][] = [
++    [0, "0:00"],
++    [9, "0:09"],
++    [59, "0:59"],
++    [60, "1:00"],
++    [75, "1:15"],
++    [3600, "60:00"],
++  ];
++
++  for (const [input, expected] of cases) {
++    assert.equal(formatDuration(input), expected);
++  }
++});
++
++test("odrzuca wartości spoza dziedziny", () => {
++  for (const input of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
++    assert.throws(() => formatDuration(input), RangeError, `${input}`);
++  }
++});
+diff --git a/src/lib/format-duration.ts b/src/lib/format-duration.ts
+new file mode 100644
+index 0000000..fbf6eff
+--- /dev/null
++++ b/src/lib/format-duration.ts
+@@ -0,0 +1,14 @@
++/**
++ * Formatuje czas trwania w sekundach jako "m:ss", np. 75 -> "1:15".
++ * Minuty nie są przeliczane na godziny (3600 -> "60:00").
++ * Rzuca RangeError dla wartości ujemnych, ułamkowych i niebędących skończoną liczbą,
++ * żeby błąd wywołującego nie trafił po cichu do interfejsu.
++ */
++export function formatDuration(totalSeconds: number): string {
++  if (!Number.isSafeInteger(totalSeconds) || totalSeconds < 0) {
++    throw new RangeError(`Oczekiwano nieujemnej liczby całkowitej sekund, otrzymano: ${totalSeconds}`);
++  }
++  const minutes = Math.floor(totalSeconds / 60);
++  const seconds = String(totalSeconds % 60).padStart(2, "0");
++  return `${minutes}:${seconds}`;
++}
