@@ -167,22 +167,22 @@ Dowód, że agent działa poza CLI, bez płatnych wywołań.
 
 #### Automated
 
-- [x] 1.1 Typy przechodzą: `npm run typecheck`
-- [x] 1.2 Brak klucza kończy proces kodem 1 z komunikatem o braku klucza
-- [x] 1.3 Pusty stdin kończy proces kodem 1 z komunikatem o braku diffa
-- [x] 1.4 `process.env` i `process.stdin` występują w `src/` tylko w `index.ts`
+- [x] 1.1 Typy przechodzą: `npm run typecheck` — 5606fda
+- [x] 1.2 Brak klucza kończy proces kodem 1 z komunikatem o braku klucza — 5606fda
+- [x] 1.3 Pusty stdin kończy proces kodem 1 z komunikatem o braku diffa — 5606fda
+- [x] 1.4 `process.env` i `process.stdin` występują w `src/` tylko w `index.ts` — 5606fda
 
 #### Manual
 
-- [x] 1.5 Podział na moduły czytelny, treść promptu i schematu niezmieniona
+- [x] 1.5 Podział na moduły czytelny, treść promptu i schematu niezmieniona — 5606fda
 
 ### Phase 2: Testy z atrapą modelu
 
 #### Automated
 
-- [ ] 2.1 Testy przechodzą bez `OPENROUTER_API_KEY`: `npm test`
-- [ ] 2.2 Typy przechodzą razem z plikiem testów: `npm run typecheck`
+- [x] 2.1 Testy przechodzą bez `OPENROUTER_API_KEY`: `npm test`
+- [x] 2.2 Typy przechodzą razem z plikiem testów: `npm run typecheck`
 
 #### Manual
 
-- [ ] 2.3 Płatny przebieg zwraca werdykt na stdout i zużycie z kosztem na stderr
+- [x] 2.3 Płatny przebieg zwraca werdykt na stdout i zużycie z kosztem na stderr
