@@ -1,7 +1,7 @@
 ---
 change_id: tool-loop-agent
 title: Modularny recenzent kodu na AI SDK ToolLoopAgent
-status: implementing
+status: implemented
 created: 2026-12-25
 updated: 2026-12-25
 archived_at: null

@@ -180,9 +180,9 @@ Dowód, że agent działa poza CLI, bez płatnych wywołań.
 
 #### Automated
 
-- [x] 2.1 Testy przechodzą bez `OPENROUTER_API_KEY`: `npm test`
-- [x] 2.2 Typy przechodzą razem z plikiem testów: `npm run typecheck`
+- [x] 2.1 Testy przechodzą bez `OPENROUTER_API_KEY`: `npm test` — 8b52942
+- [x] 2.2 Typy przechodzą razem z plikiem testów: `npm run typecheck` — 8b52942
 
 #### Manual
 
-- [x] 2.3 Płatny przebieg zwraca werdykt na stdout i zużycie z kosztem na stderr
+- [x] 2.3 Płatny przebieg zwraca werdykt na stdout i zużycie z kosztem na stderr — 8b52942
