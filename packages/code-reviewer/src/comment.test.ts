@@ -99,3 +99,9 @@ test("uruchomienie z pliku wypisuje komentarz", (t) => {
 
   assert.equal(output, `${renderComment(REVIEW)}\n`);
 });
+
+test("wieloliniowe podsumowanie zachowuje układ", () => {
+  const summary = "Pierwszy akapit.\n\n- punkt pierwszy\n- punkt drugi\n\n```ts\nconst a = 1;\n```";
+
+  assert.ok(render(summary).endsWith(`\n\n${summary}`));
+});
