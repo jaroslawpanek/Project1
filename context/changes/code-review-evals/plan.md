@@ -236,21 +236,21 @@ Pełny przebieg to 24 recenzje i 12 ocen sędziego. Szacunkowo rzędu kilkudzies
 
 #### Automated
 
-- [x] 2.1 Fixture jest poprawnym diffem: `git apply --stat evals/fixtures/react19-migration.diff`
-- [x] 2.2 Konfiguracja jest poprawna: `npm run eval:validate`
+- [x] 2.1 Fixture jest poprawnym diffem: `git apply --stat evals/fixtures/react19-migration.diff` — 8976c0b
+- [x] 2.2 Konfiguracja jest poprawna: `npm run eval:validate` — 8976c0b
 
 #### Manual
 
-- [x] 2.3 Fixture zawiera dokładnie trzy opisane błędy i żadnych podpowiedzi
+- [x] 2.3 Fixture zawiera dokładnie trzy opisane błędy i żadnych podpowiedzi — 8976c0b
 
 ### Phase 3: Przebieg bazowy i kalibracja sędziego
 
 #### Automated
 
-- [ ] 3.1 Pełny `npm run eval` kończy się kodem 0 albo 100 i tworzy `evals/results/latest.json` z 24 wynikami
-- [ ] 3.2 `baseline.md` istnieje i obejmuje wszystkie cztery modele
+- [x] 3.1 Pełny `npm run eval` kończy się kodem 0 albo 100 i tworzy `evals/results/latest.json` z 24 wynikami
+- [x] 3.2 `baseline.md` istnieje i obejmuje wszystkie cztery modele
 
 #### Manual
 
-- [ ] 3.3 Oceny sędziego dla 12 rubryk zgadzają się z ręczną lekturą podsumowań
-- [ ] 3.4 Wyniki i koszt są akceptowalne jako punkt odniesienia
+- [x] 3.3 Oceny sędziego dla 12 rubryk zgadzają się z ręczną lekturą podsumowań
+- [x] 3.4 Wyniki i koszt są akceptowalne jako punkt odniesienia

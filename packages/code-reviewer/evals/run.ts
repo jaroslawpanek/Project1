@@ -35,6 +35,8 @@ const { status, error } = spawnSync(file, fileArgs, {
     PROMPTFOO_DISABLE_TELEMETRY: "1",
     PROMPTFOO_DISABLE_UPDATE: "1",
     PROMPTFOO_DISABLE_SHARING: "1",
+    // Bez tego promptfoo renderuje jako szablon także treść vars.diff i wywraca się np. na style={{ ... }} z JSX.
+    PROMPTFOO_DISABLE_JSON_AUTOESCAPE: "1",
   },
 });
 
