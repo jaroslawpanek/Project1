@@ -1,6 +1,7 @@
 // Uruchamia przypięte promptfoo przez npx, bez telemetrii, sprawdzania aktualizacji i udostępniania wyników.
 // Użycie: tsx evals/run.ts <eval|validate|view> [dodatkowe argumenty]
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -21,9 +22,12 @@ const npxArgs = ["--yes", PROMPTFOO, ...args, ...extra];
 
 // Na Windows npx to plik .cmd, który wymaga powłoki, a ta rozbiłaby argumenty ze znakami |, ( ) i spacjami.
 // Uruchamiamy więc skrypt npx bezpośrednio przez node: cytowaniem dla cmd.exe zajmuje się wtedy npm.
-const npmDir = process.env.npm_execpath
-  ? dirname(process.env.npm_execpath)
-  : join(dirname(process.execPath), "node_modules", "npm", "bin");
+// npm_execpath może wskazywać pnpm, yarn albo bun, które nie mają obok siebie npx-cli.js.
+const execDir = process.env.npm_execpath ? dirname(process.env.npm_execpath) : undefined;
+const npmDir =
+  execDir && existsSync(join(execDir, "npx-cli.js"))
+    ? execDir
+    : join(dirname(process.execPath), "node_modules", "npm", "bin");
 const [file, fileArgs] =
   process.platform === "win32" ? [process.execPath, [join(npmDir, "npx-cli.js"), ...npxArgs]] : ["npx", npxArgs];
 

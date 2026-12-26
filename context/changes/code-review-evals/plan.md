@@ -214,6 +214,13 @@ Pełny przebieg to 24 recenzje i 12 ocen sędziego. Szacunkowo rzędu kilkudzies
 - Obecne przypadki: `packages/code-reviewer/src/eval.ts:12-20`
 - Obsługa błędów: `packages/code-reviewer/src/index.ts:28-35`
 
+## Addendum (po wdrożeniu, 2026-12-26)
+
+- **Szablony promptfoo**: `prompts: ['{{diff}}']` nie wystarcza. promptfoo renderuje też treść `vars.diff` i pada na składni, której Nunjucks nie parsuje (np. `style={{ ... }}` z JSX). `evals/run.ts` ustawia `PROMPTFOO_DISABLE_JSON_AUTOESCAPE=1`; `eval:validate` tego błędu nie wykrywa.
+- **Windows**: `run.ts` nie używa powłoki, tylko uruchamia `npx-cli.js` przez `node`, żeby argumenty ze znakami `|`, `*` i nawiasami docierały w całości.
+- **Kryterium 2.1**: `git apply --stat` uruchomione z katalogu pakietu pokazuje „0 files changed” i niczego nie sprawdza. Uruchamiać z korzenia repozytorium.
+- **Kryterium 3.3**: sprawdzono 9 ocen sędziego, nie 12, bo GLM 5.3 nie zwrócił recenzji w `react19-migration`.
+
 ## Progress
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles. See `references/progress-format.md`.

@@ -26,7 +26,7 @@ Komórka: werdykt / `implementationCorrectness`. Wszystkie udane komórki są zg
 | `bug-use-promise` | brak oceny | PASS | PASS | PASS |
 | `bug-stale-subscription` | brak oceny | PASS | PASS | PASS |
 
-GPT-6 Luna przechodzi `bug-defaultprops` z zastrzeżeniem sędziego: skutek (błąd w renderze) wynika z recenzji tylko pośrednio.
+GPT-6 Luna przechodzi `bug-defaultprops` z zastrzeżeniem sędziego: skutek (błąd w renderze) wynika z recenzji tylko pośrednio. Także `bug-use-promise` przechodzi z zastrzeżeniem: skutek jest opisany skrótowo, bez powtarzanych żądań i pętli.
 
 ## Koszt i czas
 
