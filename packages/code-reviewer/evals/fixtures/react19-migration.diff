@@ -1,0 +1,213 @@
+diff --git a/package.json b/package.json
+index c18b4af..a9b1bbe 100644
+--- a/package.json
++++ b/package.json
+@@ -2,7 +2,8 @@
+   "name": "team-chat",
+   "private": true,
+   "dependencies": {
+-    "react": "^16.14.0",
+-    "react-dom": "^16.14.0"
++    "react": "^19.0.0",
++    "react-dom": "^19.0.0",
++    "react-error-boundary": "^5.0.0"
+   }
+ }
+diff --git a/src/ChatPanel.jsx b/src/ChatPanel.jsx
+index 1d893ec..99cf137 100644
+--- a/src/ChatPanel.jsx
++++ b/src/ChatPanel.jsx
+@@ -1,7 +1,6 @@
+-import React, { Component } from "react";
++import { use, useEffect, useRef, useState } from "react";
+ import { chatClient } from "./chatClient";
+ import Composer from "./Composer";
+-import Spinner from "./Spinner";
+ 
+ async function fetchHistory(roomId, limit) {
+   const res = await fetch(
+@@ -13,95 +12,55 @@ async function fetchHistory(roomId, limit) {
+   return res.json();
+ }
+ 
+-export default class ChatPanel extends Component {
+-  static defaultProps = {
+-    pageSize: 50,
+-    formatTime: (timestamp) =>
+-      new Date(timestamp).toLocaleTimeString("pl-PL", {
+-        hour: "2-digit",
+-        minute: "2-digit",
+-      }),
+-  };
++export default function ChatPanel({
++  roomId,
++  currentUser,
++  pageSize,
++  formatTime,
++}) {
++  const history = use(fetchHistory(roomId, pageSize));
++  const [liveMessages, setLiveMessages] = useState([]);
++  const bottomRef = useRef(null);
+ 
+-  state = { messages: [], loading: true, error: null };
++  useEffect(() => {
++    setLiveMessages([]);
++    return chatClient.subscribe(roomId, (message) => {
++      setLiveMessages((previous) => [...previous, message]);
++    });
++  }, []);
+ 
+-  bottomRef = React.createRef();
++  useEffect(() => {
++    bottomRef.current?.scrollIntoView({ block: "end" });
++  }, [history, liveMessages]);
+ 
+-  componentDidMount() {
+-    this.openRoom();
+-  }
+-
+-  componentDidUpdate(prevProps, prevState) {
+-    if (prevProps.roomId !== this.props.roomId) {
+-      this.closeRoom();
+-      this.setState({ messages: [], loading: true, error: null });
+-      this.openRoom();
+-    } else if (prevState.messages !== this.state.messages) {
+-      this.bottomRef.current?.scrollIntoView({ block: "end" });
+-    }
+-  }
+-
+-  componentWillUnmount() {
+-    this.closeRoom();
+-  }
+-
+-  openRoom() {
+-    const { roomId, pageSize } = this.props;
+-    const request = fetchHistory(roomId, pageSize);
+-    this.request = request;
+-
+-    request.then(
+-      (messages) => {
+-        if (this.request !== request) return;
+-        this.setState({ messages, loading: false });
+-        this.unsubscribe = chatClient.subscribe(roomId, this.handleMessage);
+-      },
+-      (error) => {
+-        if (this.request !== request) return;
+-        this.setState({ error, loading: false });
+-      },
+-    );
+-  }
++  const messages = [...history, ...liveMessages];
+ 
+-  closeRoom() {
+-    this.request = null;
+-    this.unsubscribe?.();
+-    this.unsubscribe = null;
+-  }
+-
+-  handleMessage = (message) => {
+-    this.setState((state) => ({ messages: [...state.messages, message] }));
+-  };
+-
+-  render() {
+-    const { roomId, currentUser, formatTime } = this.props;
+-    const { messages, loading, error } = this.state;
+-
+-    if (loading) return <Spinner />;
+-    if (error) {
+-      return <p className="error">Nie udało się pobrać historii.</p>;
+-    }
+-
+-    return (
+-      <section className="chat-panel">
+-        <ul className="messages" style={{ overflowY: "auto" }}>
+-          {messages.length === 0 && <li className="empty">Brak wiadomości</li>}
+-          {messages.map((message) => (
+-            <li
+-              key={message.id}
+-              className={message.authorId === currentUser.id ? "own" : ""}
+-            >
+-              <strong>{message.authorName}</strong>
+-              <time dateTime={message.sentAt}>
+-                {formatTime(message.sentAt)}
+-              </time>
+-              <p>{message.text}</p>
+-            </li>
+-          ))}
+-          <li ref={this.bottomRef} aria-hidden="true" />
+-        </ul>
+-        <Composer key={roomId} roomId={roomId} />
+-      </section>
+-    );
+-  }
++  return (
++    <section className="chat-panel">
++      <ul className="messages" style={{ overflowY: "auto" }}>
++        {messages.length === 0 && <li className="empty">Brak wiadomości</li>}
++        {messages.map((message) => (
++          <li
++            key={message.id}
++            className={message.authorId === currentUser.id ? "own" : ""}
++          >
++            <strong>{message.authorName}</strong>
++            <time dateTime={message.sentAt}>{formatTime(message.sentAt)}</time>
++            <p>{message.text}</p>
++          </li>
++        ))}
++        <li ref={bottomRef} aria-hidden="true" />
++      </ul>
++      <Composer key={roomId} roomId={roomId} />
++    </section>
++  );
+ }
++
++ChatPanel.defaultProps = {
++  pageSize: 50,
++  formatTime: (timestamp) =>
++    new Date(timestamp).toLocaleTimeString("pl-PL", {
++      hour: "2-digit",
++      minute: "2-digit",
++    }),
++};
+diff --git a/src/RoomView.jsx b/src/RoomView.jsx
+index b8a1350..eb852f0 100644
+--- a/src/RoomView.jsx
++++ b/src/RoomView.jsx
+@@ -1,6 +1,8 @@
+-import React, { useState } from "react";
++import { Suspense, useState } from "react";
++import { ErrorBoundary } from "react-error-boundary";
+ import ChatPanel from "./ChatPanel";
+ import RoomList from "./RoomList";
++import Spinner from "./Spinner";
+ 
+ export default function RoomView({ rooms, user }) {
+   const [roomId, setRoomId] = useState(rooms[0].id);
+@@ -8,7 +10,14 @@ export default function RoomView({ rooms, user }) {
+   return (
+     <main className="room-view">
+       <RoomList rooms={rooms} activeId={roomId} onSelect={setRoomId} />
+-      <ChatPanel roomId={roomId} currentUser={user} />
++      <ErrorBoundary
++        resetKeys={[roomId]}
++        fallback={<p className="error">Nie udało się pobrać historii.</p>}
++      >
++        <Suspense fallback={<Spinner />}>
++          <ChatPanel roomId={roomId} currentUser={user} />
++        </Suspense>
++      </ErrorBoundary>
+     </main>
+   );
+ }
+diff --git a/src/index.jsx b/src/index.jsx
+index c24e9d8..7db7a41 100644
+--- a/src/index.jsx
++++ b/src/index.jsx
+@@ -1,5 +1,4 @@
+-import React from "react";
+-import ReactDOM from "react-dom";
++import { createRoot } from "react-dom/client";
+ import App from "./App";
+ 
+-ReactDOM.render(<App />, document.getElementById("root"));
++createRoot(document.getElementById("root")).render(<App />);

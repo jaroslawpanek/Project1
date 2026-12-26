@@ -8,7 +8,9 @@
   },
   "scripts": {
     "review": "tsx --env-file-if-exists=.env src/index.ts",
-    "eval": "tsx --env-file-if-exists=.env src/eval.ts",
+    "eval": "tsx --env-file-if-exists=.env evals/run.ts eval",
+    "eval:validate": "tsx evals/run.ts validate",
+    "eval:view": "tsx evals/run.ts view",
     "typecheck": "tsc",
     "test": "tsx --test src/*.test.ts"
   },

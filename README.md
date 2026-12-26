@@ -237,6 +237,20 @@ The pull request that introduces the reviewer cannot review itself, because the 
 
 Cost: about 0.14 USD per attempt for the largest diff on the default model (an estimate); retries and re-runs add to it. Token usage is printed in the job log.
 
+## Reviewer evals
+
+Paid model calls, run locally; not part of CI. Run them before changing the review prompt or model. In `packages/code-reviewer`, with `OPENROUTER_API_KEY` in `.env`:
+
+| Command                 | What it does                                                                            |
+| ----------------------- | --------------------------------------------------------------------------------------- |
+| `npm run eval`          | All cases on all models; add `-- --filter-providers produkcja` for the production model |
+| `npm run eval:validate` | Checks the config, no model calls                                                       |
+| `npm run eval:view`     | Opens the report of past runs                                                           |
+
+Go through these scripts, not `npx promptfoo` directly: `evals/run.ts` sets flags without which diffs containing `{{ }}` fail. A full run cost about 0.10 USD in reviews, plus the judge. Exit code 100 means failed assertions or call errors.
+
+The command passes `OPENROUTER_API_KEY` from `.env` to `npx promptfoo`. Only promptfoo's own version is pinned, not its dependencies, so use a separate key with a low credit limit for evals, not the one in the repository secret.
+
 ## License
 
 MIT
