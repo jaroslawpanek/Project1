@@ -247,10 +247,10 @@ Pełny przebieg to 24 recenzje i 12 ocen sędziego. Szacunkowo rzędu kilkudzies
 
 #### Automated
 
-- [x] 3.1 Pełny `npm run eval` kończy się kodem 0 albo 100 i tworzy `evals/results/latest.json` z 24 wynikami
-- [x] 3.2 `baseline.md` istnieje i obejmuje wszystkie cztery modele
+- [x] 3.1 Pełny `npm run eval` kończy się kodem 0 albo 100 i tworzy `evals/results/latest.json` z 24 wynikami — 47750b7
+- [x] 3.2 `baseline.md` istnieje i obejmuje wszystkie cztery modele — 47750b7
 
 #### Manual
 
-- [x] 3.3 Oceny sędziego dla 12 rubryk zgadzają się z ręczną lekturą podsumowań
-- [x] 3.4 Wyniki i koszt są akceptowalne jako punkt odniesienia
+- [x] 3.3 Oceny sędziego dla 12 rubryk zgadzają się z ręczną lekturą podsumowań — 47750b7
+- [x] 3.4 Wyniki i koszt są akceptowalne jako punkt odniesienia — 47750b7

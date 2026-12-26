@@ -1,7 +1,7 @@
 ---
 change_id: code-review-evals
 title: Ewaluacje recenzenta AI w promptfoo
-status: implementing
+status: implemented
 created: 2026-12-26
 updated: 2026-12-26
 archived_at: null
