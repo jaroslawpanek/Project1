@@ -222,26 +222,26 @@ Pełny przebieg to 24 recenzje i 12 ocen sędziego. Szacunkowo rzędu kilkudzies
 
 #### Automated
 
-- [x] 1.1 Typy przechodzą: `npm run typecheck`
-- [x] 1.2 Testy przechodzą: `npm test`
-- [x] 1.3 Konfiguracja jest poprawna: `npm run eval:validate`
-- [x] 1.4 `src/eval.ts` nie istnieje, a `package-lock.json` jest bez zmian
-- [x] 1.5 Przebieg na modelu produkcyjnym daje 5/5 zgodnych werdyktów i niezerowy koszt
+- [x] 1.1 Typy przechodzą: `npm run typecheck` — 50b2352
+- [x] 1.2 Testy przechodzą: `npm test` — 50b2352
+- [x] 1.3 Konfiguracja jest poprawna: `npm run eval:validate` — 50b2352
+- [x] 1.4 `src/eval.ts` nie istnieje, a `package-lock.json` jest bez zmian — 50b2352
+- [x] 1.5 Przebieg na modelu produkcyjnym daje 5/5 zgodnych werdyktów i niezerowy koszt — 50b2352
 
 #### Manual
 
-- [x] 1.6 Raport pokazuje werdykt, podsumowanie i koszt każdego przypadku
+- [x] 1.6 Raport pokazuje werdykt, podsumowanie i koszt każdego przypadku — 50b2352
 
 ### Phase 2: Przypadek React 16→19 z trzema błędami
 
 #### Automated
 
-- [ ] 2.1 Fixture jest poprawnym diffem: `git apply --stat evals/fixtures/react19-migration.diff`
-- [ ] 2.2 Konfiguracja jest poprawna: `npm run eval:validate`
+- [x] 2.1 Fixture jest poprawnym diffem: `git apply --stat evals/fixtures/react19-migration.diff`
+- [x] 2.2 Konfiguracja jest poprawna: `npm run eval:validate`
 
 #### Manual
 
-- [ ] 2.3 Fixture zawiera dokładnie trzy opisane błędy i żadnych podpowiedzi
+- [x] 2.3 Fixture zawiera dokładnie trzy opisane błędy i żadnych podpowiedzi
 
 ### Phase 3: Przebieg bazowy i kalibracja sędziego
 
