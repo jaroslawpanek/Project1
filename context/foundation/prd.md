@@ -92,6 +92,7 @@ Logowanie (email + hasło lub OAuth). Model płaski — brak ról administracyjn
 ## Non-Goals
 
 - Brak własnego algorytmu spaced repetition — MVP generuje i zapisuje fiszki, ale nie implementuje harmonogramu powtórek ani trybu nauki; to osobny, większy temat na później.
+  > Dotyczy zakresu v1. Powtórki (wariant SM-2) i tryb nauki dodano później, zgodnie z [PRD v2](prd-v2.md).
 
 ## Open Questions
 

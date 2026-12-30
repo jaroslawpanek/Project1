@@ -73,6 +73,8 @@ orchestrator updates Status as artifacts appear on disk.
 | 4 | Granice generowania | Udowodnić, że po błędzie modelu tekst nie ginie, a za długie wejście jest odrzucane po stronie serwera | #5, #6 | integration (podstawiony dostawca modelu) | not started | — |
 | 5 | Wpięcie testów w CI | Podłączyć testy z faz 3–4 do CI (faza 1 i skrypt scheduler są już wpięte) | cross-cutting | gates | not started | — |
 
+Faza 3 — stan na 2026-12-30: ryzyko #3 jest pokryte częściowo. `npm run test:scheduler` (`scripts/test-scheduler.mjs`, wpięty w CI) sprawdza terminy dla czterech ocen, pierwszą powtórkę, dolny i górny limit łatwości oraz limit odstępu. Fazy nie uruchomiono: brakuje przypadku pominiętych dni i potwierdzenia, że oczekiwane wartości pochodzą z niezależnego źródła SM-2.
+
 AI-native layer is not included: deterministic tests cover every top risk, and LLM-based card-quality review has no cost × signal justification yet.
 
 ## 4. Stack
