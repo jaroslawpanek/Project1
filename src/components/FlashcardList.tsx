@@ -1,7 +1,9 @@
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { MAX_SELECTED, useFlashcardList } from "@/components/hooks/useFlashcardList";
 import { cn } from "@/lib/utils";
+import { MAX_BACK_LENGTH, MAX_FRONT_LENGTH } from "@/types";
 import type { FlashcardDto } from "@/types";
 
 interface FlashcardListProps {
@@ -17,8 +19,34 @@ function label(front: string): string {
 }
 
 export default function FlashcardList({ initialCards, loadFailed = false }: FlashcardListProps) {
-  const { cards, selectedIds, confirming, busy, error, toggleSelected, requestConfirm, cancelConfirm, confirmDelete } =
-    useFlashcardList(initialCards);
+  const {
+    cards,
+    selectedIds,
+    confirming,
+    busy,
+    error,
+    toggleSelected,
+    requestConfirm,
+    cancelConfirm,
+    confirmDelete,
+    draft,
+    startEdit,
+    changeDraft,
+    cancelEdit,
+    saveEdit,
+  } = useFlashcardList(initialCards);
+  const frontRef = useRef<HTMLTextAreaElement>(null);
+  const editButtons = useRef(new Map<string, HTMLButtonElement>());
+  const editedId = useRef<string | null>(null);
+  const draftId = draft?.id ?? null;
+
+  // Focus moves into the form when it opens and back to the card's "Edytuj" button when it closes.
+  useEffect(() => {
+    if (draftId) frontRef.current?.focus();
+    else if (editedId.current) editButtons.current.get(editedId.current)?.focus();
+    editedId.current = draftId;
+  }, [draftId]);
+
   const cancelRef = useRef<HTMLButtonElement>(null);
 
   // Only one confirmation is open at a time, so a single ref serves both the bulk and the per-card "Nie" button.
@@ -27,10 +55,12 @@ export default function FlashcardList({ initialCards, loadFailed = false }: Flas
   }, [confirming]);
 
   const selectedCount = selectedIds.length;
+  // While a card is being edited, actions that would drop the unsaved text are locked until "Zapisz" or "Anuluj".
+  const locked = busy || draft !== null;
 
   return (
     <div className="space-y-4">
-      {error && (
+      {error && !draft && (
         <p role="alert" className="rounded-lg border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-200">
           {error}
         </p>
@@ -59,7 +89,7 @@ export default function FlashcardList({ initialCards, loadFailed = false }: Flas
               onClick={() => {
                 requestConfirm({ kind: "bulk" });
               }}
-              disabled={busy}
+              disabled={locked}
             >
               Usuń zaznaczone ({selectedCount})
             </Button>
@@ -99,11 +129,76 @@ export default function FlashcardList({ initialCards, loadFailed = false }: Flas
                     toggleSelected(card.id);
                   }}
                 />
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium">{card.front}</p>
-                  <p className="mt-2 text-sm text-blue-100/70">{card.back}</p>
-                </div>
+                {draft?.id === card.id ? (
+                  <form
+                    aria-label={`Edycja fiszki: ${name}`}
+                    className="min-w-0 flex-1 space-y-3"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      void saveEdit();
+                    }}
+                  >
+                    <label className="block space-y-1 text-sm">
+                      <span>Przód</span>
+                      <Textarea
+                        ref={frontRef}
+                        value={draft.front}
+                        maxLength={MAX_FRONT_LENGTH}
+                        disabled={busy}
+                        onChange={(event) => {
+                          changeDraft("front", event.target.value);
+                        }}
+                      />
+                    </label>
+                    <label className="block space-y-1 text-sm">
+                      <span>Tył</span>
+                      <Textarea
+                        value={draft.back}
+                        maxLength={MAX_BACK_LENGTH}
+                        disabled={busy}
+                        onChange={(event) => {
+                          changeDraft("back", event.target.value);
+                        }}
+                      />
+                    </label>
+                    {error && (
+                      <p role="alert" className="text-destructive text-sm">
+                        {error}
+                      </p>
+                    )}
+                    <div className="flex items-center gap-2">
+                      <Button type="submit" size="sm" disabled={busy || !draft.front.trim() || !draft.back.trim()}>
+                        Zapisz
+                      </Button>
+                      <Button type="button" variant="glass" size="sm" onClick={cancelEdit} disabled={busy}>
+                        Anuluj
+                      </Button>
+                    </div>
+                  </form>
+                ) : (
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium">{card.front}</p>
+                    <p className="mt-2 text-sm text-blue-100/70">{card.back}</p>
+                  </div>
+                )}
                 <div className="flex shrink-0 items-center gap-2">
+                  {draft?.id !== card.id && !confirmingThis && (
+                    <Button
+                      ref={(node) => {
+                        if (node) editButtons.current.set(card.id, node);
+                        else editButtons.current.delete(card.id);
+                      }}
+                      variant="ghost"
+                      size="sm"
+                      aria-label={`Edytuj fiszkę: ${name}`}
+                      onClick={() => {
+                        startEdit(card);
+                      }}
+                      disabled={locked}
+                    >
+                      Edytuj
+                    </Button>
+                  )}
                   {confirmingThis ? (
                     <div
                       role="group"
@@ -131,7 +226,7 @@ export default function FlashcardList({ initialCards, loadFailed = false }: Flas
                         Nie
                       </Button>
                     </div>
-                  ) : (
+                  ) : draft?.id === card.id ? null : (
                     <Button
                       variant="ghost"
                       size="sm"
@@ -139,7 +234,7 @@ export default function FlashcardList({ initialCards, loadFailed = false }: Flas
                       onClick={() => {
                         requestConfirm({ kind: "single", id: card.id });
                       }}
-                      disabled={busy}
+                      disabled={locked}
                     >
                       Usuń
                     </Button>
