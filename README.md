@@ -74,7 +74,7 @@ LLM_API_KEY=<klucz Google Gemini; potrzebny tylko do generowania>
 
 Lokalnie potwierdzanie e-maila jest wyłączone (`supabase/config.toml`), więc po rejestracji można się od razu zalogować.
 
-Jeśli `.dev.vars` wskazuje na projekt w chmurze, ustawienia lokalne trzymaj w `.dev.vars.local` i uruchamiaj serwer z `CLOUDFLARE_ENV=local`. Pliku nie commituj.
+Jeśli `.dev.vars` wskazuje na projekt w chmurze, ustawienia lokalne trzymaj w `.dev.vars.local` i uruchamiaj serwer z `CLOUDFLARE_ENV=local`. Pliku nie commituj. W powłoce, w której uruchamiasz testy integracyjne, wyeksportuj lokalne `SUPABASE_URL` i `SUPABASE_KEY`, bo inaczej testy wezmą wartości z chmurowego `.dev.vars` i odmówią pracy.
 
 ## Testy
 
