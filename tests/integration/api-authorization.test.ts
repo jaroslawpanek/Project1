@@ -87,6 +87,52 @@ describe("API authorization across accounts", () => {
     });
   });
 
+  describe("update", () => {
+    it("B editing A's card gets 404 and A's card is unchanged", async () => {
+      const card = await insertCard(a, "update-foreign");
+
+      const res = await b.http.request("/api/flashcards", {
+        method: "PATCH",
+        json: { id: card.id, front: "taken over", back: "taken over" },
+      });
+      expect(res.status).toBe(404);
+      expect(parseJson(res.body)).toEqual({ error: NOT_FOUND });
+
+      expect(await readAs(a, card.id)).toEqual(card);
+    });
+
+    it("A can edit their own card and the review schedule is kept (control)", async () => {
+      const card = await insertCard(a, "update-own");
+      const front = `${marker} update-own edited`;
+
+      const res = await a.http.request("/api/flashcards", {
+        method: "PATCH",
+        json: { id: card.id, front: `  ${front}  `, back: "new back", interval_days: 99 },
+      });
+      expect(res.status).toBe(200);
+      expect(parseJson(res.body)).toEqual({ id: card.id, front, back: "new back" });
+
+      expect(await readAs(a, card.id)).toMatchObject({
+        front,
+        back: "new back",
+        due_at: card.due_at,
+        interval_days: card.interval_days,
+        repetitions: card.repetitions,
+      });
+    });
+
+    it("rejects an empty side and leaves the card unchanged", async () => {
+      const card = await insertCard(a, "update-empty");
+
+      const res = await a.http.request("/api/flashcards", {
+        method: "PATCH",
+        json: { id: card.id, front: "   ", back: "new back" },
+      });
+      expect(res.status).toBe(400);
+      expect(await readAs(a, card.id)).toEqual(card);
+    });
+  });
+
   describe("delete", () => {
     it("B deleting A's card gets 404 and the card still exists for A", async () => {
       const card = await insertCard(a, "delete-foreign");

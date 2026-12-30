@@ -1,6 +1,10 @@
 /** Maximum length of source text accepted for flashcard generation (PRD NFR). */
 export const MAX_SOURCE_TEXT_LENGTH = 5000;
 
+/** Card text limits; the same bounds as the CHECK constraints of public.flashcards. */
+export const MAX_FRONT_LENGTH = 1000;
+export const MAX_BACK_LENGTH = 2000;
+
 /** A single flashcard proposal returned by the generator (not yet saved). */
 export interface FlashcardProposalDto {
   front: string;

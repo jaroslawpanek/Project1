@@ -92,6 +92,16 @@ const allSteps = [
     "readonly",
   ],
   [
+    "update API rejects anonymous user",
+    () =>
+      request("/api/flashcards", {
+        method: "PATCH",
+        json: { id: "00000000-0000-4000-8000-000000000000", front: "f", back: "b" },
+      }),
+    { status: 401 },
+    "readonly",
+  ],
+  [
     "rate API rejects anonymous user",
     () =>
       request("/api/flashcards/rate", {
@@ -211,6 +221,12 @@ const allSteps = [
     "rate API rejects rating the same card twice",
     () => request("/api/flashcards/rate", { method: "POST", json: { id: cardId, grade: "good" } }),
     { status: 409 },
+    "write",
+  ],
+  [
+    "update API edits the card",
+    () => request("/api/flashcards", { method: "PATCH", json: { id: cardId, front: "smoke edited", back: "b" } }),
+    { status: 200 },
     "write",
   ],
   [

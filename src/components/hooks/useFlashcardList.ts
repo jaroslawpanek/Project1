@@ -5,7 +5,10 @@ import type { FlashcardDto } from "@/types";
 
 export type Confirming = null | { kind: "single"; id: string } | { kind: "bulk" };
 
-type Status = "idle" | "deleting";
+type Status = "idle" | "deleting" | "saving";
+
+/** Unsaved text of the one card being edited. */
+export type Draft = FlashcardDto;
 
 /** Selection cap; equals the API limit (MAX_DELETE_IDS) so a bulk delete is never rejected as too large. */
 export const MAX_SELECTED = MAX_DELETE_IDS;
@@ -16,6 +19,7 @@ export function useFlashcardList(initialCards: FlashcardDto[]) {
   const [confirming, setConfirming] = useState<Confirming>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
 
   const toggleSelected = useCallback((id: string) => {
     setSelectedIds((ids) => {
@@ -29,12 +33,54 @@ export function useFlashcardList(initialCards: FlashcardDto[]) {
 
   const requestConfirm = useCallback((next: Exclude<Confirming, null>) => {
     setError(null);
+    setDraft(null);
     setConfirming(next);
   }, []);
 
   const cancelConfirm = useCallback(() => {
     setConfirming(null);
   }, []);
+
+  const startEdit = useCallback((card: FlashcardDto) => {
+    setError(null);
+    setConfirming(null);
+    setDraft(card);
+  }, []);
+
+  const changeDraft = useCallback((field: "front" | "back", value: string) => {
+    setDraft((current) => current && { ...current, [field]: value });
+  }, []);
+
+  const cancelEdit = useCallback(() => {
+    setError(null);
+    setDraft(null);
+  }, []);
+
+  const saveEdit = useCallback(async () => {
+    if (!draft) return;
+    setStatus("saving");
+    setError(null);
+    try {
+      const res = await fetch("/api/flashcards", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(draft),
+      });
+      if (!res.ok) {
+        // The draft stays, so nothing typed is lost.
+        setError(await readError(res, "Nie udało się zapisać zmian. Spróbuj ponownie."));
+        setStatus("idle");
+        return;
+      }
+      const saved = (await res.json()) as FlashcardDto;
+      setCards((items) => items.map((c) => (c.id === saved.id ? saved : c)));
+      setDraft(null);
+      setStatus("idle");
+    } catch {
+      setError("Brak połączenia z serwerem. Spróbuj ponownie.");
+      setStatus("idle");
+    }
+  }, [draft]);
 
   const confirmDelete = useCallback(async () => {
     if (!confirming) return;
@@ -59,6 +105,7 @@ export function useFlashcardList(initialCards: FlashcardDto[]) {
       }
       setCards((items) => items.filter((c) => !ids.includes(c.id)));
       setSelectedIds((current) => current.filter((id) => !ids.includes(id)));
+      setDraft((current) => (current && ids.includes(current.id) ? null : current));
       setConfirming(null);
       setStatus("idle");
     } catch {
@@ -71,11 +118,16 @@ export function useFlashcardList(initialCards: FlashcardDto[]) {
     cards,
     selectedIds,
     confirming,
-    busy: status === "deleting",
+    busy: status !== "idle",
     error,
     toggleSelected,
     requestConfirm,
     cancelConfirm,
     confirmDelete,
+    draft,
+    startEdit,
+    changeDraft,
+    cancelEdit,
+    saveEdit,
   };
 }
