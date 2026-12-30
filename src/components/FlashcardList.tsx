@@ -55,6 +55,8 @@ export default function FlashcardList({ initialCards, loadFailed = false }: Flas
   }, [confirming]);
 
   const selectedCount = selectedIds.length;
+  // While a card is being edited, actions that would drop the unsaved text are locked until "Zapisz" or "Anuluj".
+  const locked = busy || draft !== null;
 
   return (
     <div className="space-y-4">
@@ -87,7 +89,7 @@ export default function FlashcardList({ initialCards, loadFailed = false }: Flas
               onClick={() => {
                 requestConfirm({ kind: "bulk" });
               }}
-              disabled={busy}
+              disabled={locked}
             >
               Usuń zaznaczone ({selectedCount})
             </Button>
@@ -192,7 +194,7 @@ export default function FlashcardList({ initialCards, loadFailed = false }: Flas
                       onClick={() => {
                         startEdit(card);
                       }}
-                      disabled={busy}
+                      disabled={locked}
                     >
                       Edytuj
                     </Button>
@@ -232,7 +234,7 @@ export default function FlashcardList({ initialCards, loadFailed = false }: Flas
                       onClick={() => {
                         requestConfirm({ kind: "single", id: card.id });
                       }}
-                      disabled={busy}
+                      disabled={locked}
                     >
                       Usuń
                     </Button>

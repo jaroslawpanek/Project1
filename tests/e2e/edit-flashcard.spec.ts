@@ -17,18 +17,16 @@ test.describe("editing a saved flashcard", () => {
 
   const front = `E2E edycja ${Date.now()}`;
   const edited = `E2E po edycji ${Date.now()}`;
-
-  test.afterEach(async ({ page }) => {
-    await page.goto("/dashboard/flashcards");
-    await waitForHydration(page);
-    await page.getByRole("button", { name: `Usuń fiszkę: ${edited}` }).click();
-    await page.getByRole("button", { name: `Potwierdź usunięcie fiszki: ${edited}` }).click();
-    await expect(page.getByText(edited)).toHaveCount(0);
-  });
+  const other = `E2E druga ${Date.now()}`;
 
   test("the new text is still there after a reload", async ({ page }) => {
     const created = await page.request.post("/api/flashcards", {
-      data: { flashcards: [{ front, back: "Odpowiedź" }] },
+      data: {
+        flashcards: [
+          { front, back: "Odpowiedź" },
+          { front: other, back: "Odpowiedź" },
+        ],
+      },
     });
     await expect(created).toBeOK();
 
@@ -37,6 +35,9 @@ test.describe("editing a saved flashcard", () => {
     await page.getByRole("button", { name: `Edytuj fiszkę: ${front}` }).click();
     const form = page.getByRole("form", { name: `Edycja fiszki: ${front}` });
     await form.getByLabel("Przód").fill(edited);
+    // Nothing on another card may drop the unsaved text.
+    await expect(page.getByRole("button", { name: `Edytuj fiszkę: ${other}` })).toBeDisabled();
+    await expect(page.getByRole("button", { name: `Usuń fiszkę: ${other}` })).toBeDisabled();
     await form.getByRole("button", { name: "Zapisz" }).click();
     await expect(form).toHaveCount(0);
 

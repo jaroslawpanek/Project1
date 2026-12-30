@@ -33,7 +33,6 @@ export function useFlashcardList(initialCards: FlashcardDto[]) {
 
   const requestConfirm = useCallback((next: Exclude<Confirming, null>) => {
     setError(null);
-    setDraft(null);
     setConfirming(next);
   }, []);
 
@@ -105,7 +104,6 @@ export function useFlashcardList(initialCards: FlashcardDto[]) {
       }
       setCards((items) => items.filter((c) => !ids.includes(c.id)));
       setSelectedIds((current) => current.filter((id) => !ids.includes(id)));
-      setDraft((current) => (current && ids.includes(current.id) ? null : current));
       setConfirming(null);
       setStatus("idle");
     } catch {
