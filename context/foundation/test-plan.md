@@ -67,11 +67,13 @@ orchestrator updates Status as artifacts appear on disk.
 
 | # | Phase name | Goal (one line) | Risks covered | Test types | Status | Change folder |
 |---|------------|-----------------|---------------|------------|--------|---------------|
-| 1 | Runner + izolacja i autoryzacja | Zainicjować runner i udowodnić, że konto B nie dotyka danych konta A, a brak sesji nie daje dostępu | #1, #4, #7 | integration (lokalny Supabase, dwa konta) | complete | context/changes/testing-isolation-and-authorization/ |
+| 1 | Runner + izolacja i autoryzacja | Zainicjować runner i udowodnić, że konto B nie dotyka danych konta A, a brak sesji nie daje dostępu | #1, #4, #7 | integration (lokalny Supabase, dwa konta) | complete | context/archive/2026-11-30-testing-isolation-and-authorization/ |
 | 2 | Bramka parytetu migracji | Wymusić w CI, że każda tabela tworzona w `supabase/migrations/` ma `GRANT` dla ról aplikacji (grant w tej lub późniejszej migracji dozwolony) | #2 | gate (statyczna kontrola migracji, bez sekretów) | not started | — |
 | 3 | Reguła planowania powtórek | Udowodnić poprawny termin po każdej ocenie z niezależnej wyroczni, także na granicach | #3 | unit / property | not started | — |
 | 4 | Granice generowania | Udowodnić, że po błędzie modelu tekst nie ginie, a za długie wejście jest odrzucane po stronie serwera | #5, #6 | integration (podstawiony dostawca modelu) | not started | — |
 | 5 | Wpięcie testów w CI | Podłączyć testy z faz 3–4 do CI (faza 1 i skrypt scheduler są już wpięte) | cross-cutting | gates | not started | — |
+
+Faza 3 — stan na 2026-12-30: ryzyko #3 jest pokryte częściowo. `npm run test:scheduler` (`scripts/test-scheduler.mjs`, wpięty w CI) sprawdza terminy dla czterech ocen, pierwszą powtórkę, dolny i górny limit łatwości oraz limit odstępu. Fazy nie uruchomiono: brakuje przypadku pominiętych dni i potwierdzenia, że oczekiwane wartości pochodzą z niezależnego źródła SM-2.
 
 AI-native layer is not included: deterministic tests cover every top risk, and LLM-based card-quality review has no cost × signal justification yet.
 

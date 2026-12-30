@@ -1,15 +1,15 @@
 ---
 project: FlashGen
 version: 1
-status: draft
+status: locked
 created: 2026-11-24
-updated: 2026-11-29
+updated: 2026-12-30
 prd_version: 2
 main_goal: low-complexity
 top_blocker: time
 milestone_id: mvp-close-out
 milestone_seq: 1
-milestone_status: open
+milestone_status: done
 ---
 
 # Roadmap: FlashGen
@@ -20,7 +20,7 @@ milestone_status: open
 
 ## Milestone
 
-**M-01: Domknięcie MVP** — Status: open
+**M-01: Domknięcie MVP** — Status: done
 
 - **Intent:** Pokazać, że pełny przepływ „wklej tekst → przejrzyj propozycje → zapisz → zobacz swoje fiszki” działa na produkcji i jest bezpieczny dla danych użytkownika, a po drodze dowieźć jedyny brakujący wymóg PRD (usuwanie fiszek). Zakres rozszerzony 2026-11-25 o powtórki: użytkownik może uczyć się zapisanych fiszek metodą spaced repetition (sesja powtórki, ocena w czterech stopniach, kolejny termin wynikający z oceny). Bez dat.
 - **Source materials:** `context/foundation/prd.md` (v1), `context/foundation/prd-v2.md` (v2)
@@ -214,6 +214,8 @@ Brak. Wszystkie warstwy istnieją, a żadna praca przekrojowa nie jest potrzebna
 - **Trzecia próba lub inny dostawca LLM przy 503 obu modeli** — Why parked: użytkownik ponawia ręcznie, a tekst nie ginie (guardrail PRD spełniony).
 
 ## Milestone History
+
+- **M-01: Domknięcie MVP** (`mvp-close-out`) — closed 2026-12-30. Generowanie, zapis, lista, usuwanie i powtórki fiszek (S-01…S-09) ukończone.
 
 ## Done
 
